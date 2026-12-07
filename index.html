@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseChat — Online Chat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <!-- Firebase Compat SDKs (for Google Sign-In & Cloud Firestore real-time sync) -->
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot {
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/60">
+    <div class="w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Brand Header -->
+      <div class="px-6 pt-7 pb-5 text-center border-b border-slate-800/80">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 mb-3">
+          <i data-lucide="message-square-dashed" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">PulseChat</h1>
+        <p class="text-sm text-slate-400 mt-1">Sign in or create an account to join the conversation</p>
+
+        <!-- Mode Badge -->
+        <div class="mt-3 flex justify-center">
+          <span id="firebase-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-950 border border-slate-800 text-slate-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            Local Demo Mode (add firebaseConfig for live sync)
+          </span>
+        </div>
+
+        <!-- Auth Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 mt-4 bg-slate-950/80 rounded-xl border border-slate-800">
+          <button type="button" id="tab-signin" class="py-2 text-sm font-medium rounded-lg transition-all bg-indigo-600 text-white shadow-sm">
+            Sign In
+          </button>
+          <button type="button" id="tab-signup" class="py-2 text-sm font-medium rounded-lg transition-all text-slate-400 hover:text-slate-200">
+            Sign Up
+          </button>
+        </div>
+      </div>
+
+      <!-- Continue with Google (shared at top of auth body) -->
+      <div class="px-6 pt-5">
+        <button type="button" id="google-signin-btn" class="w-full py-2.5 px-4 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-900 font-medium text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="relative flex items-center py-4">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500">or with username</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signin-form" class="px-6 pb-6 space-y-4" novalidate>
+        <div id="signin-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="signin-error-text"></span>
+        </div>
+
+        <div>
+          <label for="signin-username" class="block text-xs font-medium text-slate-300 mb-1.5">Username</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">
+              <i data-lucide="at-sign" class="w-4 h-4"></i>
+            </span>
+            <input id="signin-username" type="text" autocomplete="username" placeholder="Enter your username"
+              class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="signin-password" class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input id="signin-password" type="password" autocomplete="current-password" placeholder="Enter your password"
+              class="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            <button type="button" data-toggle-pw="signin-password" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300" aria-label="Toggle password visibility">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium text-sm rounded-xl shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+          <span>Sign In</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span>Demo: <code class="text-indigo-300 bg-slate-950 px-1.5 py-0.5 rounded">demo</code> / <code class="text-indigo-300 bg-slate-950 px-1.5 py-0.5 rounded">password123</code></span>
+          <button type="button" id="fill-demo-btn" class="text-indigo-400 hover:text-indigo-300 font-medium underline underline-offset-2">
+            Fill demo
+          </button>
+        </div>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="hidden px-6 pb-6 space-y-4" novalidate>
+        <div id="signup-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="signup-error-text"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="signup-username" class="block text-xs font-medium text-slate-300 mb-1.5">Username *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">
+                <i data-lucide="at-sign" class="w-4 h-4"></i>
+              </span>
+              <input id="signup-username" type="text" autocomplete="username" placeholder="e.g. alex_99"
+                class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">3–20 chars, letters/numbers/_</p>
+          </div>
+          <div>
+            <label for="signup-displayname" class="block text-xs font-medium text-slate-300 mb-1.5">Display Name</label>
+            <input id="signup-displayname" type="text" placeholder="e.g. Alex Mercer"
+              class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            <p class="text-[11px] text-slate-500 mt-1">Optional public name</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="signup-password" class="block text-xs font-medium text-slate-300 mb-1.5">Password *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input id="signup-password" type="password" autocomplete="new-password" placeholder="At least 6 characters"
+              class="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            <button type="button" data-toggle-pw="signup-password" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300" aria-label="Toggle password visibility">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <!-- Strength meter -->
+          <div class="mt-2 flex items-center gap-2">
+            <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden flex gap-0.5">
+              <div id="pw-bar-1" class="h-full w-1/3 bg-slate-700 transition-colors"></div>
+              <div id="pw-bar-2" class="h-full w-1/3 bg-slate-700 transition-colors"></div>
+              <div id="pw-bar-3" class="h-full w-1/3 bg-slate-700 transition-colors"></div>
+            </div>
+            <span id="pw-strength-label" class="text-[11px] text-slate-500 min-w-[46px] text-right"></span>
+          </div>
+        </div>
+
+        <div>
+          <label for="signup-confirm" class="block text-xs font-medium text-slate-300 mb-1.5">Confirm Password *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </span>
+            <input id="signup-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password"
+              class="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            <button type="button" data-toggle-pw="signup-confirm" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300" aria-label="Toggle password visibility">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-slate-300 mb-2">Avatar Color</span>
+          <div id="color-picker" class="flex items-center gap-2.5"></div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium text-sm rounded-xl shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+          <span>Create Account</span>
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHAT APP VIEW -->
+  <div id="chat-view" class="hidden h-screen w-screen overflow-hidden flex bg-slate-950">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-30 md:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Workspace Header -->
+      <div class="h-14 px-4 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="message-square-dashed" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white leading-tight">PulseChat</h2>
+            <p id="connection-label" class="text-[11px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+              Connected
+            </p>
+          </div>
+        </div>
+        <button type="button" id="close-sidebar-btn" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Search Rooms -->
+      <div class="p-3 border-b border-slate-800/70">
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-500 pointer-events-none">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          </span>
+          <input id="room-search" type="text" placeholder="Filter channels or DMs..."
+            class="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+        </div>
+      </div>
+
+      <!-- Channels & DMs List -->
+      <div class="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+        <div>
+          <div class="px-2 mb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Channels</span>
+            <button type="button" id="open-new-channel-btn" title="Create channel" class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="channel-list" class="space-y-0.5"></div>
+        </div>
+
+        <div>
+          <div class="px-2 mb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Direct Messages</span>
+          </div>
+          <div id="dm-list" class="space-y-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Current User Profile Footer -->
+      <div class="p-3 border-t border-slate-800 bg-slate-900/95 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="current-user-avatar" class="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 relative">
+              <span id="current-user-initials"></span>
+              <span id="current-user-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+            </div>
+            <div class="min-w-0">
+              <div id="current-user-display" class="text-sm font-semibold text-white truncate"></div>
+              <div class="flex items-center gap-1.5">
+                <span id="current-user-handle" class="text-[11px] text-slate-400 truncate"></span>
+                <select id="status-select" aria-label="Availability status" class="bg-transparent text-[11px] text-slate-400 hover:text-slate-200 focus:outline-none cursor-pointer">
+                  <option value="online" class="bg-slate-900">• Online</option>
+                  <option value="away" class="bg-slate-900">• Away</option>
+                  <option value="busy" class="bg-slate-900">• Busy</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="signout-btn" title="Sign out" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-950">
+      <!-- Chat Header -->
+      <header class="h-14 px-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/80 backdrop-blur-md shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-sidebar-btn" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Open sidebar">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="active-room-icon" class="text-slate-400"></span>
+              <h3 id="active-room-title" class="text-sm sm:text-base font-semibold text-white truncate"></h3>
+            </div>
+            <p id="active-room-subtitle" class="text-xs text-slate-400 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="relative hidden sm:block">
+            <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-500 pointer-events-none">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            </span>
+            <input id="msg-search" type="text" placeholder="Search messages..."
+              class="w-40 lg:w-52 pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+          </div>
+          <button type="button" id="clear-search-btn" class="hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs" title="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Feed -->
+      <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3"></div>
+
+      <!-- Typing Indicator -->
+      <div id="typing-indicator" class="hidden px-6 py-1.5 text-xs text-slate-400 flex items-center gap-2">
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-full">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+        </div>
+        <span id="typing-text"></span>
+      </div>
+
+      <!-- Composer Area -->
+      <div class="px-4 sm:px-6 pb-4 pt-2 shrink-0">
+        <!-- Reply Banner -->
+        <div id="reply-banner" class="hidden mb-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="corner-up-left" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+            <span class="text-slate-400 shrink-0">Replying to</span>
+            <span id="reply-author" class="font-semibold text-indigo-300 shrink-0"></span>
+            <span id="reply-preview" class="text-slate-400 truncate"></span>
+          </div>
+          <button type="button" id="cancel-reply-btn" class="text-slate-500 hover:text-slate-200 p-0.5">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Voice Recording Banner -->
+        <div id="recording-banner" class="hidden mb-2 px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-500/40 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-rose-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            <span class="font-medium">Recording voice message...</span>
+            <span id="recording-timer" class="font-mono text-rose-300">0:00</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="cancel-record-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
+            <button type="button" id="send-record-btn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium transition">Send</button>
+          </div>
+        </div>
+
+        <!-- Input Box -->
+        <form id="message-form" class="relative bg-slate-900 border border-slate-800 focus-within:border-indigo-500/80 rounded-2xl p-2 flex items-end gap-2 transition shadow-lg">
+          <div class="relative">
+            <button type="button" id="emoji-toggle-btn" class="p-2 rounded-xl text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition" title="Insert emoji">
+              <i data-lucide="smile" class="w-5 h-5"></i>
+            </button>
+            <div id="emoji-popover" class="hidden absolute bottom-12 left-0 z-30 bg-slate-900 border border-slate-700 rounded-xl p-2 shadow-2xl grid grid-cols-6 gap-1 w-56"></div>
+          </div>
+
+          <textarea id="message-input" rows="1" placeholder="Message #general..."
+            class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 resize-none focus:outline-none py-2 max-h-32 leading-relaxed"></textarea>
+
+          <button type="button" id="mic-btn" class="p-2.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0" title="Record voice message">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+
+          <button type="submit" id="send-btn" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white transition shrink-0" title="Send message">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <p class="text-[11px] text-slate-500 mt-1.5 px-1 hidden sm:block">Press <kbd class="px-1 py-0.5 bg-slate-900 border border-slate-800 rounded text-slate-400">Enter</kbd> to send, <kbd class="px-1 py-0.5 bg-slate-900 border border-slate-800 rounded text-slate-400">Shift + Enter</kbd> for a new line</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Channel Modal -->
+  <div id="new-channel-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-semibold text-white">Create a Channel</h3>
+        <button type="button" id="close-channel-modal" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="new-channel-form" class="space-y-3">
+        <div>
+          <label for="new-channel-name" class="block text-xs font-medium text-slate-300 mb-1">Channel Name</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">#</span>
+            <input id="new-channel-name" type="text" placeholder="e.g. project-launch" required
+              class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="new-channel-desc" class="block text-xs font-medium text-slate-300 mb-1">Topic (optional)</label>
+          <input id="new-channel-desc" type="text" placeholder="What's this channel about?"
+            class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-channel-modal" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition">Create Channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Config Info Modal (shown in Local Demo Mode when clicking Google Sign-In) -->
+  <div id="firebase-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Connect Your Firebase Project</h3>
+        <button type="button" id="close-firebase-modal" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Right now this file is running in <strong>Local Demo Mode</strong>. To enable real <strong>Google Sign-In</strong> and live multi-device chat, open this HTML file in a text editor and replace <code class="text-indigo-300 bg-slate-950 px-1.5 py-0.5 rounded">FIREBASE_CONFIG</code> with the config from your Firebase Project Settings.
+      </p>
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+        <button type="button" id="demo-google-btn" class="px-4 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          Test Simulated Google Login
+        </button>
+        <button type="button" id="dismiss-firebase-modal" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STEP 1: PASTE YOUR FIREBASE CONFIG HERE
+      // Get this from Firebase Console -> Project settings -> Your apps -> Web app
+      // Once you replace "YOUR_API_KEY", Google Sign-In & Firestore go live!
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAuKFrQDWKbrEpbZ6yTMU3ifA0QvgZBOkM",
+        authDomain: "ghost-chatters-141.firebaseapp.com",
+        projectId: "ghost-chatters-141",
+        storageBucket: "ghost-chatters-141.firebasestorage.app",
+        messagingSenderId: "723324540125",
+        appId: "1:723324540125:web:cff8bd27effb115a3b3734",
+        measurementId: "G-KECQS0MJZ5"
+      };
+
+      const isFirebaseConfigured =
+        typeof firebase !== 'undefined' &&
+        FIREBASE_CONFIG.apiKey &&
+        FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
+
+      let fbAuth = null;
+      let fbDb = null;
+      let unsubscribeMessages = null;
+
+      if (isFirebaseConfigured) {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          fbAuth = firebase.auth();
+          fbDb = firebase.firestore();
+        } catch (err) {
+          console.error('Firebase init failed:', err);
+        }
+      }
+
+      // --- Storage Helper (try/catch with in-memory fallback) ---
+      const memoryStore = {};
+      function storageGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return memoryStore[key] !== undefined ? memoryStore[key] : fallback;
+        }
+      }
+      function storageSet(key, value) {
+        memoryStore[key] = value;
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      // --- Password Hashing Helper ---
+      async function hashPassword(password) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const enc = new TextEncoder().encode(password + '::pulsechat_salt');
+            const buf = await window.crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        let h = 2166136261;
+        for (let i = 0; i < password.length; i++) {
+          h ^= password.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'fb_' + (h >>> 0).toString(16);
+      }
+
+      const AVATAR_COLORS = [
+        '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444'
+      ];
+      const EMOJIS = ['👍', '❤️', '😂', '🎉', '🔥', '🚀', '👀', '👏', '✨', '💡', '🙌', '😎'];
+
+      const STORAGE_KEYS = {
+        USERS: 'pulsechat_users_v1',
+        SESSION: 'pulsechat_session_v1',
+        CHANNELS: 'pulsechat_channels_v1',
+        MESSAGES: 'pulsechat_messages_v1'
+      };
+
+      const DEFAULT_CHANNELS = [
+        { id: 'general', name: 'general', desc: 'Team-wide announcements and everyday chat' },
+        { id: 'random', name: 'random', desc: 'Coffee breaks, memes, and off-topic banter' },
+        { id: 'tech-talk', name: 'tech-talk', desc: 'Code, architecture, and debugging tips' },
+        { id: 'design', name: 'design', desc: 'UI critiques, typography, and prototypes' }
+      ];
+
+      const CONTACTS = [
+        { id: 'dm_maya', name: 'Maya Chen', handle: 'maya_c', status: 'online', color: '#ec4899', role: 'Product Designer' },
+        { id: 'dm_alex', name: 'Alex Rivera', handle: 'arivera', status: 'online', color: '#0ea5e9', role: 'Frontend Lead' },
+        { id: 'dm_jordan', name: 'Jordan Taylor', handle: 'jtaylor', status: 'away', color: '#f59e0b', role: 'Backend Engineer' },
+        { id: 'dm_samira', name: 'Samira Patel', handle: 'spatel', status: 'online', color: '#10b981', role: 'DevOps' }
+      ];
+
+      function nowTimeOffset(minsAgo) {
+        return Date.now() - minsAgo * 60 * 1000;
+      }
+
+      const DEFAULT_MESSAGES = {
+        general: [
+          {
+            id: 'm1',
+            authorHandle: 'maya_c',
+            authorName: 'Maya Chen',
+            authorColor: '#ec4899',
+            text: 'Welcome to PulseChat! Feel free to introduce yourself or jump into any channel.',
+            ts: nowTimeOffset(42),
+            reactions: { '👋': ['arivera'], '🎉': ['spatel'] }
+          },
+          {
+            id: 'm2',
+            authorHandle: 'arivera',
+            authorName: 'Alex Rivera',
+            authorColor: '#0ea5e9',
+            text: 'Just pushed the latest UI polish—let me know how the responsive layout feels on mobile.',
+            ts: nowTimeOffset(18),
+            reactions: { '🚀': ['maya_c'] }
+          }
+        ],
+        random: [
+          {
+            id: 'm3',
+            authorHandle: 'jtaylor',
+            authorName: 'Jordan Taylor',
+            authorColor: '#f59e0b',
+            text: 'Anyone else on their third cup of coffee today? ☕',
+            ts: nowTimeOffset(65),
+            reactions: { '😂': ['maya_c', 'spatel'] }
+          }
+        ],
+        'tech-talk': [
+          {
+            id: 'm4',
+            authorHandle: 'spatel',
+            authorName: 'Samira Patel',
+            authorColor: '#10b981',
+            text: 'Tip: Paste your Firebase config in the top of the script to turn on live Google Sign-In and Firestore sync.',
+            ts: nowTimeOffset(25),
+            reactions: { '💡': ['arivera'] }
+          }
+        ],
+        design: [
+          {
+            id: 'm5',
+            authorHandle: 'maya_c',
+            authorName: 'Maya Chen',
+            authorColor: '#ec4899',
+            text: 'Testing dark slate contrast ratios with indigo accents—super easy on the eyes.',
+            ts: nowTimeOffset(90),
+            reactions: {}
+          }
+        ],
+        dm_maya: [
+          {
+            id: 'm6',
+            authorHandle: 'maya_c',
+            authorName: 'Maya Chen',
+            authorColor: '#ec4899',
+            text: 'Hey! Glad you joined. Ping me here anytime if you want to chat.',
+            ts: nowTimeOffset(12),
+            reactions: {}
+          }
+        ]
+      };
+
+      // --- App State ---
+      let state = {
+        users: {},
+        currentUser: null,
+        channels: [],
+        messages: {},
+        activeRoomId: 'general',
+        selectedColor: AVATAR_COLORS[0],
+        replyTo: null,
+        editingMsgId: null,
+        msgSearchQuery: '',
+        roomFilterQuery: ''
+      };
+
+      // --- DOM Refs ---
+      const authView = document.getElementById('auth-view');
+      const chatView = document.getElementById('chat-view');
+      const tabSignin = document.getElementById('tab-signin');
+      const tabSignup = document.getElementById('tab-signup');
+      const signinForm = document.getElementById('signin-form');
+      const signupForm = document.getElementById('signup-form');
+      const signinError = document.getElementById('signin-error');
+      const signinErrorText = document.getElementById('signin-error-text');
+      const signupError = document.getElementById('signup-error');
+      const signupErrorText = document.getElementById('signup-error-text');
+
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const channelListEl = document.getElementById('channel-list');
+      const dmListEl = document.getElementById('dm-list');
+      const messagesContainer = document.getElementById('messages-container');
+      const messageForm = document.getElementById('message-form');
+      const messageInput = document.getElementById('message-input');
+      const replyBanner = document.getElementById('reply-banner');
+      const emojiPopover = document.getElementById('emoji-popover');
+      const typingIndicator = document.getElementById('typing-indicator');
+      const typingText = document.getElementById('typing-text');
+      const firebaseModal = document.getElementById('firebase-modal');
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-800 border-slate-700 text-slate-100',
+          success: 'bg-emerald-950/90 border-emerald-700/60 text-emerald-200',
+          error: 'bg-rose-950/90 border-rose-700/60 text-rose-200'
+        };
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-200 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-x-2');
+          setTimeout(() => el.remove(), 200);
+        }, 2800);
+      }
+
+      // --- Init Data ---
+      async function initApp() {
+        const badge = document.getElementById('firebase-mode-badge');
+        const connLabel = document.getElementById('connection-label');
+        if (fbAuth && fbDb) {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Firebase Live Mode';
+          connLabel.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Live (Firebase)';
+        }
+
+        let users = storageGet(STORAGE_KEYS.USERS, null);
+        if (!users) {
+          const demoHash = await hashPassword('password123');
+          users = {
+            demo: {
+              username: 'demo',
+              displayName: 'Demo User',
+              passwordHash: demoHash,
+              color: '#4f46e5',
+              status: 'online'
+            }
+          };
+          storageSet(STORAGE_KEYS.USERS, users);
+        }
+        state.users = users;
+        state.channels = storageGet(STORAGE_KEYS.CHANNELS, DEFAULT_CHANNELS);
+        state.messages = storageGet(STORAGE_KEYS.MESSAGES, DEFAULT_MESSAGES);
+
+        renderColorPicker();
+        renderEmojiPopover();
+
+        if (fbAuth) {
+          fbAuth.onAuthStateChanged((fbUser) => {
+            if (fbUser) {
+              const handle = (fbUser.email || fbUser.uid).split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_');
+              state.currentUser = {
+                username: handle,
+                displayName: fbUser.displayName || handle,
+                color: '#4f46e5',
+                status: 'online',
+                isGoogle: true
+              };
+              enterChat();
+            } else {
+              showAuth('signin');
+            }
+          });
+        } else {
+          const savedSession = storageGet(STORAGE_KEYS.SESSION, null);
+          if (savedSession && state.users[savedSession]) {
+            state.currentUser = state.users[savedSession];
+            enterChat();
+          } else {
+            showAuth('signin');
+          }
+        }
+        lucide.createIcons();
+      }
+
+      // --- Auth UI ---
+      function showAuth(mode) {
+        authView.classList.remove('hidden');
+        chatView.classList.add('hidden');
+        signinError.classList.add('hidden');
+        signupError.classList.add('hidden');
+
+        if (mode === 'signin') {
+          tabSignin.className = 'py-2 text-sm font-medium rounded-lg transition-all bg-indigo-600 text-white shadow-sm';
+          tabSignup.className = 'py-2 text-sm font-medium rounded-lg transition-all text-slate-400 hover:text-slate-200';
+          signinForm.classList.remove('hidden');
+          signupForm.classList.add('hidden');
+        } else {
+          tabSignup.className = 'py-2 text-sm font-medium rounded-lg transition-all bg-indigo-600 text-white shadow-sm';
+          tabSignin.className = 'py-2 text-sm font-medium rounded-lg transition-all text-slate-400 hover:text-slate-200';
+          signupForm.classList.remove('hidden');
+          signinForm.classList.add('hidden');
+        }
+      }
+
+      function renderColorPicker() {
+        const container = document.getElementById('color-picker');
+        container.innerHTML = '';
+        AVATAR_COLORS.forEach(color => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-7 h-7 rounded-full transition-transform ${state.selectedColor === color ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-900 scale-110' : 'opacity-80 hover:opacity-100'}`;
+          btn.style.backgroundColor = color;
+          btn.setAttribute('aria-label', 'Select color ' + color);
+          btn.addEventListener('click', () => {
+            state.selectedColor = color;
+            renderColorPicker();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-pw'));
+          if (!input) return;
+          const isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          btn.innerHTML = `<i data-lucide="${isPw ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+          lucide.createIcons();
+        });
+      });
+
+      document.getElementById('signup-password').addEventListener('input', (e) => {
+        const val = e.target.value;
+        const b1 = document.getElementById('pw-bar-1');
+        const b2 = document.getElementById('pw-bar-2');
+        const b3 = document.getElementById('pw-bar-3');
+        const label = document.getElementById('pw-strength-label');
+
+        let score = 0;
+        if (val.length >= 6) score++;
+        if (val.length >= 10 || (/[A-Z]/.test(val) && /[0-9]/.test(val))) score++;
+        if (/[^A-Za-z0-9]/.test(val) && val.length >= 8) score++;
+
+        b1.className = 'h-full w-1/3 transition-colors ' + (score >= 1 ? (score === 1 ? 'bg-rose-500' : score === 2 ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-700');
+        b2.className = 'h-full w-1/3 transition-colors ' + (score >= 2 ? (score === 2 ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-700');
+        b3.className = 'h-full w-1/3 transition-colors ' + (score >= 3 ? 'bg-emerald-500' : 'bg-slate-700');
+        label.textContent = val.length === 0 ? '' : score <= 1 ? 'Weak' : score === 2 ? 'Good' : 'Strong';
+      });
+
+      tabSignin.addEventListener('click', () => showAuth('signin'));
+      tabSignup.addEventListener('click', () => showAuth('signup'));
+
+      document.getElementById('fill-demo-btn').addEventListener('click', () => {
+        document.getElementById('signin-username').value = 'demo';
+        document.getElementById('signin-password').value = 'password123';
+      });
+
+      // Google Sign-In Button
+      document.getElementById('google-signin-btn').addEventListener('click', async () => {
+        if (fbAuth) {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            await fbAuth.signInWithPopup(provider);
+            showToast('Signed in with Google!', 'success');
+          } catch (err) {
+            signinErrorText.textContent = err.message || 'Google sign-in failed.';
+            signinError.classList.remove('hidden');
+          }
+        } else {
+          firebaseModal.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('close-firebase-modal').addEventListener('click', () => firebaseModal.classList.add('hidden'));
+      document.getElementById('dismiss-firebase-modal').addEventListener('click', () => firebaseModal.classList.add('hidden'));
+      document.getElementById('demo-google-btn').addEventListener('click', () => {
+        firebaseModal.classList.add('hidden');
+        const googleDemo = {
+          username: 'google_user',
+          displayName: 'Google User',
+          color: '#0ea5e9',
+          status: 'online'
+        };
+        state.users['google_user'] = googleDemo;
+        storageSet(STORAGE_KEYS.USERS, state.users);
+        state.currentUser = googleDemo;
+        storageSet(STORAGE_KEYS.SESSION, 'google_user');
+        showToast('Signed in as Google User (Demo)', 'success');
+        enterChat();
+      });
+
+      // Sign In Submit
+      signinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        signinError.classList.add('hidden');
+        const username = document.getElementById('signin-username').value.trim().toLowerCase();
+        const password = document.getElementById('signin-password').value;
+
+        if (!username || !password) {
+          signinErrorText.textContent = 'Please enter both your username and password.';
+          signinError.classList.remove('hidden');
+          return;
+        }
+
+        if (fbAuth) {
+          try {
+            await fbAuth.signInWithEmailAndPassword(`${username}@pulsechat.local`, password);
+            signinForm.reset();
+            showToast(`Welcome back, ${username}!`, 'success');
+            return;
+          } catch (err) {
+            signinErrorText.textContent = 'Invalid username or password.';
+            signinError.classList.remove('hidden');
+            return;
+          }
+        }
+
+        const user = state.users[username];
+        const hash = await hashPassword(password);
+        if (!user || user.passwordHash !== hash) {
+          signinErrorText.textContent = 'Invalid username or password. Please try again.';
+          signinError.classList.remove('hidden');
+          return;
+        }
+
+        state.currentUser = user;
+        storageSet(STORAGE_KEYS.SESSION, username);
+        signinForm.reset();
+        showToast(`Welcome back, ${user.displayName}!`, 'success');
+        enterChat();
+      });
+
+      // Sign Up Submit
+      signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        signupError.classList.add('hidden');
+
+        const rawUsername = document.getElementById('signup-username').value.trim();
+        const username = rawUsername.toLowerCase();
+        const displayName = document.getElementById('signup-displayname').value.trim() || rawUsername;
+        const password = document.getElementById('signup-password').value;
+        const confirm = document.getElementById('signup-confirm').value;
+
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(rawUsername)) {
+          signupErrorText.textContent = 'Username must be 3–20 characters (letters, numbers, or _).';
+          signupError.classList.remove('hidden');
+          return;
+        }
+        if (password.length < 6) {
+          signupErrorText.textContent = 'Password must be at least 6 characters long.';
+          signupError.classList.remove('hidden');
+          return;
+        }
+        if (password !== confirm) {
+          signupErrorText.textContent = 'Passwords do not match.';
+          signupError.classList.remove('hidden');
+          return;
+        }
+
+        if (fbAuth) {
+          try {
+            const cred = await fbAuth.createUserWithEmailAndPassword(`${username}@pulsechat.local`, password);
+            await cred.user.updateProfile({ displayName });
+            signupForm.reset();
+            showToast(`Account created! Welcome, ${displayName}.`, 'success');
+            return;
+          } catch (err) {
+            signupErrorText.textContent = err.message || 'Could not create account.';
+            signupError.classList.remove('hidden');
+            return;
+          }
+        }
+
+        if (state.users[username]) {
+          signupErrorText.textContent = 'That username is already taken. Try another one.';
+          signupError.classList.remove('hidden');
+          return;
+        }
+
+        const passwordHash = await hashPassword(password);
+        const newUser = {
+          username,
+          displayName,
+          passwordHash,
+          color: state.selectedColor,
+          status: 'online'
+        };
+
+        state.users[username] = newUser;
+        storageSet(STORAGE_KEYS.USERS, state.users);
+        state.currentUser = newUser;
+        storageSet(STORAGE_KEYS.SESSION, username);
+        signupForm.reset();
+        showToast(`Account created! Welcome, ${displayName}.`, 'success');
+        enterChat();
+      });
+
+      // --- Chat View Setup ---
+      function enterChat() {
+        authView.classList.add('hidden');
+        chatView.classList.remove('hidden');
+        renderUserFooter();
+        renderSidebar();
+        renderActiveRoom();
+        lucide.createIcons();
+      }
+
+      function getInitials(name) {
+        return name
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(p => p[0].toUpperCase())
+          .join('') || '?';
+      }
+
+      function renderUserFooter() {
+        const u = state.currentUser;
+        if (!u) return;
+        const avatar = document.getElementById('current-user-avatar');
+        avatar.style.backgroundColor = u.color;
+        document.getElementById('current-user-initials').textContent = getInitials(u.displayName);
+        document.getElementById('current-user-display').textContent = u.displayName;
+        document.getElementById('current-user-handle').textContent = '@' + u.username;
+
+        const statusSelect = document.getElementById('status-select');
+        statusSelect.value = u.status || 'online';
+        updateStatusDot(u.status || 'online');
+      }
+
+      function updateStatusDot(status) {
+        const dot = document.getElementById('current-user-status-dot');
+        const map = { online: 'bg-emerald-500', away: 'bg-amber-400', busy: 'bg-rose-500' };
+        dot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-900 ${map[status] || 'bg-emerald-500'}`;
+      }
+
+      document.getElementById('status-select').addEventListener('change', (e) => {
+        if (!state.currentUser) return;
+        state.currentUser.status = e.target.value;
+        if (state.users[state.currentUser.username]) {
+          state.users[state.currentUser.username].status = e.target.value;
+          storageSet(STORAGE_KEYS.USERS, state.users);
+        }
+        updateStatusDot(e.target.value);
+      });
+
+      document.getElementById('signout-btn').addEventListener('click', async () => {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        if (fbAuth) {
+          await fbAuth.signOut();
+        }
+        state.currentUser = null;
+        state.replyTo = null;
+        state.editingMsgId = null;
+        storageSet(STORAGE_KEYS.SESSION, null);
+        showToast('Signed out successfully.', 'info');
+        showAuth('signin');
+      });
+
+      // Mobile Sidebar Controls
+      function toggleSidebar(open) {
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          sidebarBackdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          sidebarBackdrop.classList.add('hidden');
+        }
+      }
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => toggleSidebar(true));
+      document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleSidebar(false));
+      sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+      // --- Sidebar Rendering ---
+      function renderSidebar() {
+        const q = state.roomFilterQuery.toLowerCase();
+
+        channelListEl.innerHTML = '';
+        state.channels
+          .filter(c => c.name.toLowerCase().includes(q))
+          .forEach(ch => {
+            const active = state.activeRoomId === ch.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full px-2.5 py-2 rounded-lg text-sm flex items-center gap-2 transition ${
+              active ? 'bg-indigo-600/20 text-indigo-300 font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70'
+            }`;
+            btn.innerHTML = `<i data-lucide="hash" class="w-4 h-4 shrink-0 ${active ? 'text-indigo-400' : 'text-slate-500'}"></i><span class="truncate">${escapeHtml(ch.name)}</span>`;
+            btn.addEventListener('click', () => switchRoom(ch.id));
+            channelListEl.appendChild(btn);
+          });
+
+        dmListEl.innerHTML = '';
+        CONTACTS
+          .filter(c => c.name.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q))
+          .forEach(contact => {
+            const active = state.activeRoomId === contact.id;
+            const statusColor = contact.status === 'online' ? 'bg-emerald-500' : contact.status === 'away' ? 'bg-amber-400' : 'bg-slate-500';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full px-2.5 py-2 rounded-lg text-sm flex items-center gap-2.5 transition ${
+              active ? 'bg-indigo-600/20 text-indigo-300 font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70'
+            }`;
+            btn.innerHTML = `
+              <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 relative" style="background:${contact.color}">
+                ${getInitials(contact.name)}
+                <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${statusColor} border border-slate-900"></span>
+              </div>
+              <span class="truncate">${escapeHtml(contact.name)}</span>
+            `;
+            btn.addEventListener('click', () => switchRoom(contact.id));
+            dmListEl.appendChild(btn);
+          });
+
+        lucide.createIcons();
+      }
+
+      document.getElementById('room-search').addEventListener('input', (e) => {
+        state.roomFilterQuery = e.target.value;
+        renderSidebar();
+      });
+
+      function switchRoom(roomId) {
+        state.activeRoomId = roomId;
+        state.replyTo = null;
+        state.editingMsgId = null;
+        replyBanner.classList.add('hidden');
+        toggleSidebar(false);
+        renderSidebar();
+        renderActiveRoom();
+      }
+
+      // --- New Channel Modal ---
+      const newChannelModal = document.getElementById('new-channel-modal');
+      document.getElementById('open-new-channel-btn').addEventListener('click', () => {
+        newChannelModal.classList.remove('hidden');
+        document.getElementById('new-channel-name').focus();
+      });
+      function closeChannelModal() {
+        newChannelModal.classList.add('hidden');
+        document.getElementById('new-channel-form').reset();
+      }
+      document.getElementById('close-channel-modal').addEventListener('click', closeChannelModal);
+      document.getElementById('cancel-channel-modal').addEventListener('click', closeChannelModal);
+
+      document.getElementById('new-channel-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById('new-channel-name').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+        const desc = document.getElementById('new-channel-desc').value.trim() || 'Custom channel';
+        if (!rawName) return;
+        if (state.channels.some(c => c.id === rawName)) {
+          showToast('Channel #' + rawName + ' already exists.', 'error');
+          return;
+        }
+        state.channels.push({ id: rawName, name: rawName, desc });
+        state.messages[rawName] = [];
+        storageSet(STORAGE_KEYS.CHANNELS, state.channels);
+        storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+        closeChannelModal();
+        switchRoom(rawName);
+        showToast('Created #' + rawName, 'success');
+      });
+
+      // --- Active Room & Messages ---
+      function renderActiveRoom() {
+        const channel = state.channels.find(c => c.id === state.activeRoomId);
+        const contact = CONTACTS.find(c => c.id === state.activeRoomId);
+
+        const iconEl = document.getElementById('active-room-icon');
+        const titleEl = document.getElementById('active-room-title');
+        const subEl = document.getElementById('active-room-subtitle');
+
+        if (channel) {
+          iconEl.innerHTML = '<i data-lucide="hash" class="w-4 h-4"></i>';
+          titleEl.textContent = channel.name;
+          subEl.textContent = channel.desc;
+          messageInput.placeholder = `Message #${channel.name}...`;
+        } else if (contact) {
+          iconEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block ${contact.status === 'online' ? 'bg-emerald-500' : 'bg-amber-400'}"></span>`;
+          titleEl.textContent = contact.name;
+          subEl.textContent = `@${contact.handle} • ${contact.role}`;
+          messageInput.placeholder = `Message ${contact.name}...`;
+        }
+
+        if (fbDb) {
+          if (unsubscribeMessages) unsubscribeMessages();
+          unsubscribeMessages = fbDb
+            .collection('rooms')
+            .doc(state.activeRoomId)
+            .collection('messages')
+            .orderBy('ts', 'asc')
+            .onSnapshot((snap) => {
+              state.messages[state.activeRoomId] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              renderMessages();
+            });
+        } else {
+          renderMessages();
+        }
+        lucide.createIcons();
+      }
+
+      function formatTime(ts) {
+        return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function renderMessages() {
+        const list = state.messages[state.activeRoomId] || [];
+        const query = state.msgSearchQuery.trim().toLowerCase();
+        const filtered = query
+          ? list.filter(m => m.text.toLowerCase().includes(query) || m.authorName.toLowerCase().includes(query))
+          : list;
+
+        messagesContainer.innerHTML = '';
+
+        if (filtered.length === 0) {
+          messagesContainer.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-500">
+              <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mb-3">
+                <i data-lucide="message-circle" class="w-6 h-6 text-slate-400"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-300">${query ? 'No matching messages' : 'No messages yet'}</p>
+              <p class="text-xs text-slate-500 mt-1">${query ? 'Try a different search term.' : 'Say hello to kick off the conversation!'}</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        filtered.forEach(msg => {
+          const isOwn = state.currentUser && msg.authorHandle === state.currentUser.username;
+          const row = document.createElement('div');
+          row.className = 'group relative flex items-start gap-3 px-2 py-1.5 rounded-xl hover:bg-slate-900/60 transition';
+
+          let replyHtml = '';
+          if (msg.replyTo) {
+            replyHtml = `
+              <div class="mb-1 pl-2.5 border-l-2 border-indigo-500/60 text-xs text-slate-400 flex items-center gap-1.5">
+                <span class="font-medium text-indigo-300">${escapeHtml(msg.replyTo.authorName)}</span>
+                <span class="truncate max-w-xs">${escapeHtml(msg.replyTo.text)}</span>
+              </div>
+            `;
+          }
+
+          const reactions = msg.reactions || {};
+          const reactionEntries = Object.entries(reactions).filter(([, users]) => users.length > 0);
+          let reactionsHtml = '';
+          if (reactionEntries.length > 0) {
+            reactionsHtml = '<div class="flex flex-wrap gap-1.5 mt-1.5">' +
+              reactionEntries.map(([emoji, users]) => {
+                const reacted = state.currentUser && users.includes(state.currentUser.username);
+                return `<button type="button" data-react-msg="${msg.id}" data-emoji="${emoji}" class="px-2 py-0.5 rounded-full text-xs border transition flex items-center gap-1 ${
+                  reacted ? 'bg-indigo-600/25 border-indigo-500/60 text-indigo-200' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                }"><span>${emoji}</span><span>${users.length}</span></button>`;
+              }).join('') +
+            '</div>';
+          }
+
+          row.innerHTML = `
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5" style="background:${msg.authorColor || '#4f46e5'}">
+              ${getInitials(msg.authorName)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline gap-2">
+                <span class="text-sm font-semibold text-white">${escapeHtml(msg.authorName)}</span>
+                <span class="text-[11px] text-slate-500">@${escapeHtml(msg.authorHandle)}</span>
+                <span class="text-[11px] text-slate-500">${formatTime(msg.ts)}</span>
+                ${msg.edited ? '<span class="text-[10px] text-slate-500 italic">(edited)</span>' : ''}
+              </div>
+              ${replyHtml}
+              ${msg.audioData ? `
+                <div class="mt-1.5 flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2 max-w-xs">
+                  <audio controls preload="metadata" src="${msg.audioData}" class="w-full h-8"></audio>
+                </div>
+              ` : ''}
+              ${msg.text ? `<p class="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed mt-0.5">${escapeHtml(msg.text)}</p>` : ''}
+              ${reactionsHtml}
+            </div>
+            <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute -top-2.5 right-2 bg-slate-900 border border-slate-800 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5">
+              <button type="button" data-quick-react="${msg.id}" data-emoji="👍" class="p-1 hover:bg-slate-800 rounded text-xs" title="Like">👍</button>
+              <button type="button" data-quick-react="${msg.id}" data-emoji="❤️" class="p-1 hover:bg-slate-800 rounded text-xs" title="Love">❤️</button>
+              <button type="button" data-reply-msg="${msg.id}" class="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded" title="Reply">
+                <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
+              </button>
+              ${isOwn ? `
+                <button type="button" data-edit-msg="${msg.id}" class="p-1 text-slate-400 hover:text-indigo-300 hover:bg-slate-800 rounded" title="Edit">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-delete-msg="${msg.id}" class="p-1 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded" title="Delete">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ''}
+            </div>
+          `;
+
+          messagesContainer.appendChild(row);
+        });
+
+        lucide.createIcons();
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      const msgSearchInput = document.getElementById('msg-search');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      msgSearchInput.addEventListener('input', (e) => {
+        state.msgSearchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.msgSearchQuery);
+        renderMessages();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        msgSearchInput.value = '';
+        state.msgSearchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderMessages();
+      });
+
+      messagesContainer.addEventListener('click', async (e) => {
+        const reactBtn = e.target.closest('[data-react-msg], [data-quick-react]');
+        if (reactBtn) {
+          const msgId = reactBtn.getAttribute('data-react-msg') || reactBtn.getAttribute('data-quick-react');
+          const emoji = reactBtn.getAttribute('data-emoji');
+          toggleReaction(msgId, emoji);
+          return;
+        }
+
+        const replyBtn = e.target.closest('[data-reply-msg]');
+        if (replyBtn) {
+          const msgId = replyBtn.getAttribute('data-reply-msg');
+          const msg = (state.messages[state.activeRoomId] || []).find(m => m.id === msgId);
+          if (msg) {
+            state.replyTo = { id: msg.id, authorName: msg.authorName, text: msg.text };
+            document.getElementById('reply-author').textContent = msg.authorName;
+            document.getElementById('reply-preview').textContent = msg.text;
+            replyBanner.classList.remove('hidden');
+            messageInput.focus();
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-msg]');
+        if (editBtn) {
+          const msgId = editBtn.getAttribute('data-edit-msg');
+          const msg = (state.messages[state.activeRoomId] || []).find(m => m.id === msgId);
+          if (msg) {
+            state.editingMsgId = msg.id;
+            messageInput.value = msg.text;
+            messageInput.focus();
+            showToast('Editing message — press Enter to save', 'info');
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-msg]');
+        if (delBtn) {
+          const msgId = delBtn.getAttribute('data-delete-msg');
+          if (fbDb) {
+            await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').doc(msgId).delete();
+          } else {
+            state.messages[state.activeRoomId] = (state.messages[state.activeRoomId] || []).filter(m => m.id !== msgId);
+            storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+            renderMessages();
+          }
+          showToast('Message deleted', 'info');
+        }
+      });
+
+      async function toggleReaction(msgId, emoji) {
+        if (!state.currentUser) return;
+        const list = state.messages[state.activeRoomId] || [];
+        const msg = list.find(m => m.id === msgId);
+        if (!msg) return;
+        const reactions = { ...(msg.reactions || {}) };
+        const users = [...(reactions[emoji] || [])];
+        const idx = users.indexOf(state.currentUser.username);
+        if (idx >= 0) users.splice(idx, 1);
+        else users.push(state.currentUser.username);
+        reactions[emoji] = users;
+
+        if (fbDb) {
+          await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').doc(msgId).update({ reactions });
+        } else {
+          msg.reactions = reactions;
+          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+          renderMessages();
+        }
+      }
+
+      document.getElementById('cancel-reply-btn').addEventListener('click', () => {
+        state.replyTo = null;
+        replyBanner.classList.add('hidden');
+      });
+
+      function renderEmojiPopover() {
+        emojiPopover.innerHTML = '';
+        EMOJIS.forEach(em => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-1.5 rounded-lg hover:bg-slate-800 text-base transition';
+          btn.textContent = em;
+          btn.addEventListener('click', () => {
+            messageInput.value += em;
+            emojiPopover.classList.add('hidden');
+            messageInput.focus();
+          });
+          emojiPopover.appendChild(btn);
+        });
+      }
+      document.getElementById('emoji-toggle-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        emojiPopover.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!emojiPopover.contains(e.target) && e.target.id !== 'emoji-toggle-btn') {
+          emojiPopover.classList.add('hidden');
+        }
+      });
+
+      messageInput.addEventListener('input', () => {
+        messageInput.style.height = 'auto';
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 128) + 'px';
+      });
+      messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          messageForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      });
+
+      messageForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.currentUser) return;
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        if (fbDb) {
+          const col = fbDb.collection('rooms').doc(state.activeRoomId).collection('messages');
+          if (state.editingMsgId) {
+            await col.doc(state.editingMsgId).update({ text, edited: true });
+            state.editingMsgId = null;
+          } else {
+            await col.add({
+              authorHandle: state.currentUser.username,
+              authorName: state.currentUser.displayName,
+              authorColor: state.currentUser.color,
+              text,
+              ts: Date.now(),
+              replyTo: state.replyTo ? { ...state.replyTo } : null,
+              reactions: {}
+            });
+          }
+        } else {
+          if (!state.messages[state.activeRoomId]) {
+            state.messages[state.activeRoomId] = [];
+          }
+          if (state.editingMsgId) {
+            const target = state.messages[state.activeRoomId].find(m => m.id === state.editingMsgId);
+            if (target) {
+              target.text = text;
+              target.edited = true;
+            }
+            state.editingMsgId = null;
+          } else {
+            state.messages[state.activeRoomId].push({
+              id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              authorHandle: state.currentUser.username,
+              authorName: state.currentUser.displayName,
+              authorColor: state.currentUser.color,
+              text,
+              ts: Date.now(),
+              replyTo: state.replyTo ? { ...state.replyTo } : null,
+              reactions: {}
+            });
+
+            const contact = CONTACTS.find(c => c.id === state.activeRoomId);
+            if (contact) {
+              triggerContactReply(contact, state.activeRoomId);
+            }
+          }
+          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+          renderMessages();
+        }
+
+        state.replyTo = null;
+        replyBanner.classList.add('hidden');
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+      });
+
+      let replyTimer = null;
+      function triggerContactReply(contact, roomId) {
+        if (replyTimer) clearTimeout(replyTimer);
+        typingText.textContent = `${contact.name} is typing...`;
+        typingIndicator.classList.remove('hidden');
+        replyTimer = setTimeout(() => {
+          typingIndicator.classList.add('hidden');
+          const replies = [
+            `Got it! Thanks for the update.`,
+            `Sounds good to me — let's keep rolling with that.`,
+            `Interesting point! Give me a minute to check on my end.`,
+            `Totally agree 👍 Let me know if you need anything else.`
+          ];
+          const reply = replies[Math.floor(Math.random() * replies.length)];
+          if (!state.messages[roomId]) state.messages[roomId] = [];
+          state.messages[roomId].push({
+            id: 'msg_' + Date.now(),
+            authorHandle: contact.handle,
+            authorName: contact.name,
+            authorColor: contact.color,
+            text: reply,
+            ts: Date.now(),
+            reactions: {}
+          });
+          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+          if (state.activeRoomId === roomId) {
+            renderMessages();
+          }
+        }, 1200);
+      }
+
+      // --- Voice Message Recording ---
+      const micBtn = document.getElementById('mic-btn');
+      const recordingBanner = document.getElementById('recording-banner');
+      const recordingTimerEl = document.getElementById('recording-timer');
+      const cancelRecordBtn = document.getElementById('cancel-record-btn');
+      const sendRecordBtn = document.getElementById('send-record-btn');
+
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let recordInterval = null;
+      let recordSeconds = 0;
+      let shouldSendRecording = false;
+
+      function stopRecordTimer() {
+        if (recordInterval) {
+          clearInterval(recordInterval);
+          recordInterval = null;
+        }
+        recordingBanner.classList.add('hidden');
+      }
+
+      async function sendVoiceMessage(audioDataUrl, durationSec) {
+        if (!state.currentUser) return;
+        const label = `Voice message (${durationSec}s)`;
+        if (fbDb) {
+          await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add({
+            authorHandle: state.currentUser.username,
+            authorName: state.currentUser.displayName,
+            authorColor: state.currentUser.color,
+            text: '',
+            audioData: audioDataUrl,
+            ts: Date.now(),
+            replyTo: state.replyTo ? { ...state.replyTo } : null,
+            reactions: {}
+          });
+        } else {
+          if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
+          state.messages[state.activeRoomId].push({
+            id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            authorHandle: state.currentUser.username,
+            authorName: state.currentUser.displayName,
+            authorColor: state.currentUser.color,
+            text: '',
+            audioData: audioDataUrl,
+            ts: Date.now(),
+            replyTo: state.replyTo ? { ...state.replyTo } : null,
+            reactions: {}
+          });
+          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+          renderMessages();
+        }
+        state.replyTo = null;
+        replyBanner.classList.add('hidden');
+        showToast('Sent ' + label, 'success');
+      }
+
+      micBtn.addEventListener('click', async () => {
+        if (!state.currentUser) return;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          shouldSendRecording = true;
+          mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Voice recording is not supported in this browser.', 'error');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          shouldSendRecording = false;
+          recordSeconds = 0;
+          recordingTimerEl.textContent = '0:00';
+          recordingBanner.classList.remove('hidden');
+
+          const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            stopRecordTimer();
+            if (!shouldSendRecording || audioChunks.length === 0) return;
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              if (typeof reader.result === 'string') {
+                sendVoiceMessage(reader.result, Math.max(1, recordSeconds));
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          mediaRecorder.start();
+          recordInterval = setInterval(() => {
+            recordSeconds++;
+            const mins = Math.floor(recordSeconds / 60);
+            const secs = String(recordSeconds % 60).padStart(2, '0');
+            recordingTimerEl.textContent = `${mins}:${secs}`;
+            if (recordSeconds >= 45) {
+              shouldSendRecording = true;
+              mediaRecorder.stop();
+            }
+          }, 1000);
+        } catch (err) {
+          stopRecordTimer();
+          showToast('Microphone permission denied or unavailable.', 'error');
+        }
+      });
+
+      cancelRecordBtn.addEventListener('click', () => {
+        shouldSendRecording = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        } else {
+          stopRecordTimer();
+        }
+      });
+
+      sendRecordBtn.addEventListener('click', () => {
+        shouldSendRecording = true;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      });
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
