@@ -262,13 +262,6 @@
           <div id="channel-list" class="space-y-0.5"></div>
         </div>
 
-        <div id="friends-section" class="hidden">
-          <div class="px-2 mb-1.5 flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Friends</span>
-          </div>
-          <div id="friends-list" class="space-y-0.5"></div>
-        </div>
-
         <div>
           <div class="px-2 mb-1.5 flex items-center justify-between">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Direct Messages</span>
@@ -293,16 +286,9 @@
               </div>
             </div>
           </button>
-          <div class="flex items-center gap-1 shrink-0">
-            <select id="status-select" aria-label="Availability status" class="bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-1 text-[11px] text-slate-300 focus:outline-none cursor-pointer">
-              <option value="online" class="bg-slate-900">Online</option>
-              <option value="away" class="bg-slate-900">Away</option>
-              <option value="busy" class="bg-slate-900">Busy</option>
-            </select>
-            <button type="button" id="signout-btn" title="Sign out" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0">
-              <i data-lucide="log-out" class="w-4 h-4"></i>
-            </button>
-          </div>
+          <button type="button" id="signout-btn" title="Sign out" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
     </aside>
@@ -319,6 +305,10 @@
             <div class="flex items-center gap-2">
               <span id="active-room-icon" class="text-slate-400"></span>
               <h3 id="active-room-title" class="text-sm sm:text-base font-semibold text-white truncate"></h3>
+              <span id="online-count-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="online-count-num">1</span> online
+              </span>
             </div>
             <p id="active-room-subtitle" class="text-xs text-slate-400 truncate"></p>
           </div>
@@ -396,11 +386,12 @@
         </div>
 
         <!-- Voice Recording Banner -->
-        <div id="recording-banner" class="hidden mb-2 px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-500/40 flex items-center justify-between gap-2 text-xs">
+        <div id="recording-banner" class="hidden mb-2 px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 text-rose-200">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-            <span class="font-medium">Recording voice message...</span>
+            <span class="font-medium">Recording...</span>
             <span id="recording-timer" class="font-mono text-rose-300">0:00</span>
+            <span id="autotune-active-tag" class="hidden px-1.5 py-0.5 rounded bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-[10px] font-semibold">Auto-Tune ON</span>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" id="cancel-record-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
@@ -409,7 +400,7 @@
         </div>
 
         <!-- Input Box -->
-        <form id="message-form" class="relative bg-slate-900 border border-slate-800 focus-within:border-indigo-500/80 rounded-2xl p-2 flex items-end gap-2 transition shadow-lg">
+        <form id="message-form" class="relative bg-slate-900 border border-slate-800 focus-within:border-indigo-500/80 rounded-2xl p-2 flex items-end gap-1.5 transition shadow-lg">
           <div class="relative">
             <button type="button" id="emoji-toggle-btn" class="p-2 rounded-xl text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition" title="Insert emoji">
               <i data-lucide="smile" class="w-5 h-5"></i>
@@ -417,8 +408,17 @@
             <div id="emoji-popover" class="hidden absolute bottom-12 left-0 z-30 bg-slate-900 border border-slate-700 rounded-xl p-2 shadow-2xl grid grid-cols-6 gap-1 w-56"></div>
           </div>
 
+          <label for="chat-image-input" class="p-2 rounded-xl text-slate-400 hover:text-sky-400 hover:bg-slate-800 transition cursor-pointer shrink-0" title="Send picture">
+            <i data-lucide="image" class="w-5 h-5"></i>
+          </label>
+          <input id="chat-image-input" type="file" accept="image/*" class="hidden" />
+
           <textarea id="message-input" rows="1" placeholder="Message #general..."
             class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 resize-none focus:outline-none py-2 max-h-32 leading-relaxed"></textarea>
+
+          <button type="button" id="autotune-toggle-btn" class="px-2 py-2 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-indigo-300 transition shrink-0" title="Toggle Auto-Tune for voice messages">
+            AT
+          </button>
 
           <button type="button" id="mic-btn" class="p-2.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0" title="Record voice message">
             <i data-lucide="mic" class="w-4 h-4"></i>
@@ -677,6 +677,14 @@
     </div>
   </div>
 
+  <!-- Image Lightbox Modal -->
+  <div id="image-lightbox-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xs">
+    <button type="button" id="close-lightbox-btn" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800/80 text-white hover:bg-slate-700">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <img id="lightbox-img" alt="Full size picture" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -707,6 +715,8 @@
       let unsubscribeTyping = null;
       let unsubscribeMyUser = null;
       let unsubscribeChannels = null;
+      let unsubscribeUsers = null;
+      let presenceInterval = null;
       let initialRoomSnapLoaded = false;
 
       if (isFirebaseConfigured) {
@@ -779,82 +789,17 @@
         { id: 'design', name: 'design', desc: 'UI critiques, typography, and prototypes' }
       ];
 
-      const CONTACTS = [
-        { id: 'dm_maya', name: 'Maya Chen', handle: 'maya_c', status: 'online', color: '#ec4899', role: 'Product Designer' },
-        { id: 'dm_alex', name: 'Alex Rivera', handle: 'arivera', status: 'online', color: '#0ea5e9', role: 'Frontend Lead' },
-        { id: 'dm_jordan', name: 'Jordan Taylor', handle: 'jtaylor', status: 'away', color: '#f59e0b', role: 'Backend Engineer' },
-        { id: 'dm_samira', name: 'Samira Patel', handle: 'spatel', status: 'online', color: '#10b981', role: 'DevOps' }
-      ];
+      const CONTACTS = [];
 
       function nowTimeOffset(minsAgo) {
         return Date.now() - minsAgo * 60 * 1000;
       }
 
       const DEFAULT_MESSAGES = {
-        general: [
-          {
-            id: 'm1',
-            authorHandle: 'maya_c',
-            authorName: 'Maya Chen',
-            authorColor: '#ec4899',
-            text: 'Welcome to Ghost Chat! Feel free to introduce yourself or jump into any channel.',
-            ts: nowTimeOffset(42),
-            reactions: { '👋': ['arivera'], '🎉': ['spatel'] }
-          },
-          {
-            id: 'm2',
-            authorHandle: 'arivera',
-            authorName: 'Alex Rivera',
-            authorColor: '#0ea5e9',
-            text: 'Just pushed the latest UI polish—let me know how the responsive layout feels on mobile.',
-            ts: nowTimeOffset(18),
-            reactions: { '🚀': ['maya_c'] }
-          }
-        ],
-        random: [
-          {
-            id: 'm3',
-            authorHandle: 'jtaylor',
-            authorName: 'Jordan Taylor',
-            authorColor: '#f59e0b',
-            text: 'Anyone else on their third cup of coffee today? ☕',
-            ts: nowTimeOffset(65),
-            reactions: { '😂': ['maya_c', 'spatel'] }
-          }
-        ],
-        'tech-talk': [
-          {
-            id: 'm4',
-            authorHandle: 'spatel',
-            authorName: 'Samira Patel',
-            authorColor: '#10b981',
-            text: 'Tip: Paste your Firebase config in the top of the script to turn on live Google Sign-In and Firestore sync.',
-            ts: nowTimeOffset(25),
-            reactions: { '💡': ['arivera'] }
-          }
-        ],
-        design: [
-          {
-            id: 'm5',
-            authorHandle: 'maya_c',
-            authorName: 'Maya Chen',
-            authorColor: '#ec4899',
-            text: 'Testing dark slate contrast ratios with indigo accents—super easy on the eyes.',
-            ts: nowTimeOffset(90),
-            reactions: {}
-          }
-        ],
-        dm_maya: [
-          {
-            id: 'm6',
-            authorHandle: 'maya_c',
-            authorName: 'Maya Chen',
-            authorColor: '#ec4899',
-            text: 'Hey! Glad you joined. Ping me here anytime if you want to chat.',
-            ts: nowTimeOffset(12),
-            reactions: {}
-          }
-        ]
+        general: [],
+        random: [],
+        'tech-talk': [],
+        design: []
       };
 
       // --- App State ---
@@ -882,7 +827,8 @@
         friends: storageGet('pulsechat_friends_v1', []),
         pendingAvatarData: null,
         viewingHandle: null,
-        notifPrefs: storageGet('pulsechat_notif_v1', { sound: true, browser: false, scope: 'all' })
+        notifPrefs: storageGet('pulsechat_notif_v1', { sound: true, browser: false, scope: 'all' }),
+        autoTuneEnabled: storageGet('pulsechat_autotune_v1', false)
       };
 
       // --- DOM Refs ---
@@ -982,33 +928,7 @@
             showAuth('signin');
           }
         }
-        const friendsSection = document.getElementById('friends-section');
-        const friendsListEl = document.getElementById('friends-list');
-        friendsListEl.innerHTML = '';
-        const visibleFriends = (state.friends || []).filter(f => f.toLowerCase().includes(q));
-        if (visibleFriends.length > 0) {
-          friendsSection.classList.remove('hidden');
-          visibleFriends.forEach(friendHandle => {
-            const prof = state.profiles[friendHandle] || { username: friendHandle, displayName: friendHandle, color: '#4f46e5' };
-            const roomId = getDmRoomId(state.currentUser ? state.currentUser.username : 'me', friendHandle);
-            const active = state.activeRoomId === roomId;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `w-full px-2.5 py-2 rounded-lg text-sm flex items-center gap-2.5 transition ${
-              active ? 'bg-indigo-600/20 text-indigo-300 font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70'
-            }`;
-            btn.innerHTML = `
-              <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 overflow-hidden" style="background:${prof.color || '#4f46e5'}">
-                ${prof.avatarData ? `<img src="${prof.avatarData}" alt="" class="w-full h-full object-cover" />` : getInitials(prof.displayName)}
-              </div>
-              <span class="truncate">${escapeHtml(prof.displayName)}</span>
-            `;
-            btn.addEventListener('click', () => switchRoom(roomId));
-            friendsListEl.appendChild(btn);
-          });
-        } else {
-          friendsSection.classList.add('hidden');
-        }
+
 
         lucide.createIcons();
       }
@@ -1233,6 +1153,23 @@
         if (!state.currentUser) return;
         const uname = state.currentUser.username;
         if (fbDb) {
+          updatePresence(true);
+          if (presenceInterval) clearInterval(presenceInterval);
+          presenceInterval = setInterval(() => {
+            if (!document.hidden) updatePresence(true);
+          }, 25000);
+
+          if (unsubscribeUsers) unsubscribeUsers();
+          unsubscribeUsers = fbDb.collection('users').onSnapshot((snap) => {
+            snap.docs.forEach(d => {
+              state.profiles[d.id] = { username: d.id, ...d.data() };
+            });
+            updateOnlineCountUI();
+            renderSidebar();
+          });
+        }
+        updateOnlineCountUI();
+        if (fbDb) {
           try {
             const doc = await fbDb.collection('users').doc(uname).get();
             if (doc.exists) {
@@ -1356,26 +1293,33 @@
         document.getElementById('current-user-display').textContent = u.displayName;
         document.getElementById('current-user-handle').textContent = '@' + u.username;
 
-        const statusSelect = document.getElementById('status-select');
-        statusSelect.value = u.status || 'online';
-        updateStatusDot(u.status || 'online');
+        updateStatusDot('online');
       }
 
       function updateStatusDot(status) {
         const dot = document.getElementById('current-user-status-dot');
-        const map = { online: 'bg-emerald-500', away: 'bg-amber-400', busy: 'bg-rose-500' };
-        dot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-900 ${map[status] || 'bg-emerald-500'}`;
+        dot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-900 ${status === 'online' ? 'bg-emerald-500' : 'bg-slate-500'}`;
       }
 
-      document.getElementById('status-select').addEventListener('change', (e) => {
-        if (!state.currentUser) return;
-        state.currentUser.status = e.target.value;
-        if (state.users[state.currentUser.username]) {
-          state.users[state.currentUser.username].status = e.target.value;
-          storageSet(STORAGE_KEYS.USERS, state.users);
-        }
-        updateStatusDot(e.target.value);
-      });
+      function isUserOnline(prof) {
+        if (!prof || !prof.online) return false;
+        return (Date.now() - (prof.lastSeen || 0)) < 65000;
+      }
+
+      function updatePresence(online) {
+        if (!fbDb || !state.currentUser) return;
+        fbDb.collection('users').doc(state.currentUser.username).set({
+          online: Boolean(online),
+          lastSeen: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+
+      function updateOnlineCountUI() {
+        const allProfs = Object.values(state.profiles || {});
+        let count = allProfs.filter(p => isUserOnline(p)).length;
+        if (state.currentUser && count === 0) count = 1;
+        document.getElementById('online-count-num').textContent = String(count);
+      }
 
       document.getElementById('signout-btn').addEventListener('click', async () => {
         if (unsubscribeMessages) {
@@ -1394,6 +1338,15 @@
           unsubscribeChannels();
           unsubscribeChannels = null;
         }
+        if (unsubscribeUsers) {
+          unsubscribeUsers();
+          unsubscribeUsers = null;
+        }
+        if (presenceInterval) {
+          clearInterval(presenceInterval);
+          presenceInterval = null;
+        }
+        updatePresence(false);
         if (fbAuth) {
           await fbAuth.signOut();
         }
@@ -1460,26 +1413,36 @@
           });
 
         dmListEl.innerHTML = '';
-        CONTACTS
-          .filter(c => c.name.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q))
-          .forEach(contact => {
-            const active = state.activeRoomId === contact.id;
-            const statusColor = contact.status === 'online' ? 'bg-emerald-500' : contact.status === 'away' ? 'bg-amber-400' : 'bg-slate-500';
+        const visibleFriends = (state.friends || []).filter(f => {
+          const prof = state.profiles[f];
+          const dname = (prof && prof.displayName) ? prof.displayName.toLowerCase() : '';
+          return f.toLowerCase().includes(q) || dname.includes(q);
+        });
+        if (visibleFriends.length === 0) {
+          dmListEl.innerHTML = '<p class="px-2.5 py-1.5 text-[11px] text-slate-500">Tap any user\'s avatar to add them as a friend.</p>';
+        } else {
+          visibleFriends.forEach(friendHandle => {
+            const prof = state.profiles[friendHandle] || { username: friendHandle, displayName: friendHandle, color: '#4f46e5' };
+            const roomId = getDmRoomId(state.currentUser ? state.currentUser.username : 'me', friendHandle);
+            const active = state.activeRoomId === roomId;
+            const online = isUserOnline(prof);
+            const statusColor = online ? 'bg-emerald-500' : 'bg-slate-500';
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = `w-full px-2.5 py-2 rounded-lg text-sm flex items-center gap-2.5 transition ${
               active ? 'bg-indigo-600/20 text-indigo-300 font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70'
             }`;
             btn.innerHTML = `
-              <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 relative" style="background:${contact.color}">
-                ${getInitials(contact.name)}
+              <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 relative" style="background:${prof.color || '#4f46e5'}">
+                ${prof.avatarData ? `<img src="${prof.avatarData}" alt="" class="w-6 h-6 rounded-full object-cover" />` : getInitials(prof.displayName)}
                 <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${statusColor} border border-slate-900"></span>
               </div>
-              <span class="truncate">${escapeHtml(contact.name)}</span>
+              <span class="truncate">${escapeHtml(prof.displayName)}</span>
             `;
-            btn.addEventListener('click', () => switchRoom(contact.id));
+            btn.addEventListener('click', () => switchRoom(roomId));
             dmListEl.appendChild(btn);
           });
+        }
 
         lucide.createIcons();
       }
@@ -1741,9 +1704,24 @@
                 </div>
               `}
               ${replyHtml}
+              ${msg.imageData ? `
+                <div class="mt-1.5">
+                  <img src="${msg.imageData}" data-lightbox-src="${msg.imageData}" alt="Shared picture" class="max-w-[260px] sm:max-w-xs max-h-64 rounded-xl border border-slate-800 object-cover cursor-pointer hover:opacity-95 transition" />
+                </div>
+              ` : ''}
               ${msg.audioData ? `
-                <div class="mt-1.5 flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2 max-w-xs">
-                  <audio controls preload="metadata" src="${msg.audioData}" class="w-full h-8"></audio>
+                <div class="mt-1.5 flex items-center gap-2.5 bg-slate-900/95 border border-slate-800 rounded-xl px-3 py-2 max-w-xs">
+                  <button type="button" data-play-voice="${msg.id}" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shrink-0 transition" title="Play / Pause voice">
+                    <i data-lucide="${activeVoiceId === msg.id && !activeAudio.paused ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div data-voice-bar="${msg.id}" class="h-full bg-indigo-500 transition-all duration-100" style="width:${activeVoiceId === msg.id && activeAudio.duration ? Math.min(100, (activeAudio.currentTime / activeAudio.duration) * 100) : 0}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                      <span data-voice-time="${msg.id}">${activeVoiceId === msg.id ? formatAudioTime(activeAudio.currentTime) : 'Voice'}${msg.autoTuned ? ' • AT' : ''}</span>
+                    </div>
+                  </div>
                 </div>
               ` : ''}
               ${msg.text ? `<p class="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed mt-0.5">${escapeHtml(msg.text)}</p>` : ''}
@@ -1752,19 +1730,16 @@
                 const translated = state.translations[tKey];
                 const isLoading = state.translatingIds[tKey];
                 if (isLoading) {
-                  return '<div class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-xs text-slate-400 italic">Translating...</div>';
+                  return '<div class="mt-1 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-xs text-slate-400 italic">Translating...</div>';
                 }
                 if (translated) {
-                  return `<div class="mt-1.5 px-3 py-2 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-sm text-indigo-100">
+                  return `<div class="mt-1 px-3 py-1.5 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-sm text-indigo-100">
                     <div class="flex items-center justify-between gap-2 mb-0.5">
                       <span class="text-[10px] font-medium text-indigo-300 flex items-center gap-1"><i data-lucide="languages" class="w-3 h-3"></i> Translated (${LANG_NAMES[state.targetLang] || state.targetLang})</span>
                       <button type="button" data-hide-trans="${tKey}" class="text-[10px] text-slate-400 hover:text-white">Hide</button>
                     </div>
                     <p class="whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(translated)}</p>
                   </div>`;
-                }
-                if (msg.text) {
-                  return `<div class="mt-1"><button type="button" data-translate-msg="${msg.id}" class="text-[11px] text-slate-500 hover:text-indigo-300 inline-flex items-center gap-1 transition"><i data-lucide="languages" class="w-3 h-3"></i><span>Translate</span></button></div>`;
                 }
                 return '';
               })()}
@@ -2068,6 +2043,153 @@
         }, 1200);
       }
 
+      // --- Persistent Voice Player (never cuts off when new messages arrive) ---
+      const activeAudio = new Audio();
+      let activeVoiceId = null;
+
+      function formatAudioTime(sec) {
+        if (!sec || isNaN(sec)) return '0:00';
+        const m = Math.floor(sec / 60);
+        const sc = String(Math.floor(sec % 60)).padStart(2, '0');
+        return `${m}:${sc}`;
+      }
+
+      activeAudio.addEventListener('timeupdate', () => {
+        if (!activeVoiceId) return;
+        const bar = document.querySelector(`[data-voice-bar="${activeVoiceId}"]`);
+        const tm = document.querySelector(`[data-voice-time="${activeVoiceId}"]`);
+        if (bar && activeAudio.duration) {
+          bar.style.width = Math.min(100, (activeAudio.currentTime / activeAudio.duration) * 100) + '%';
+        }
+        if (tm) {
+          tm.textContent = `${formatAudioTime(activeAudio.currentTime)} / ${formatAudioTime(activeAudio.duration)}`;
+        }
+      });
+
+      activeAudio.addEventListener('ended', () => {
+        const finishedId = activeVoiceId;
+        activeVoiceId = null;
+        if (finishedId) renderMessages();
+      });
+
+      messagesContainer.addEventListener('click', (e) => {
+        const playBtn = e.target.closest('[data-play-voice]');
+        if (playBtn) {
+          const msgId = playBtn.getAttribute('data-play-voice');
+          const msg = (state.messages[state.activeRoomId] || []).find(m => m.id === msgId);
+          if (!msg || !msg.audioData) return;
+          if (activeVoiceId === msgId) {
+            if (activeAudio.paused) activeAudio.play();
+            else activeAudio.pause();
+            renderMessages();
+          } else {
+            activeVoiceId = msgId;
+            activeAudio.src = msg.audioData;
+            activeAudio.play().catch(() => {});
+            renderMessages();
+          }
+          return;
+        }
+        const imgEl = e.target.closest('[data-lightbox-src]');
+        if (imgEl) {
+          document.getElementById('lightbox-img').src = imgEl.getAttribute('data-lightbox-src');
+          document.getElementById('image-lightbox-modal').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('close-lightbox-btn').addEventListener('click', () => {
+        document.getElementById('image-lightbox-modal').classList.add('hidden');
+      });
+      document.getElementById('image-lightbox-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'image-lightbox-modal') {
+          document.getElementById('image-lightbox-modal').classList.add('hidden');
+        }
+      });
+
+      // --- Send Picture to Chat ---
+      document.getElementById('chat-image-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !state.currentUser) return;
+        if (isCurrentlyTimedOut()) {
+          showToast('You are currently timed out.', 'error');
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = async () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h / w) * maxDim); w = maxDim; }
+              else { w = Math.round((w / h) * maxDim); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const imageData = canvas.toDataURL('image/jpeg', 0.78);
+            if (fbDb) {
+              await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add({
+                authorHandle: state.currentUser.username,
+                authorName: state.currentUser.displayName,
+                authorColor: state.currentUser.color,
+                authorAvatar: state.currentUser.avatarData || '',
+                text: '',
+                imageData,
+                ts: Date.now(),
+                replyTo: state.replyTo ? { ...state.replyTo } : null,
+                reactions: {}
+              });
+            } else {
+              if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
+              state.messages[state.activeRoomId].push({
+                id: 'msg_' + Date.now(),
+                authorHandle: state.currentUser.username,
+                authorName: state.currentUser.displayName,
+                authorColor: state.currentUser.color,
+                authorAvatar: state.currentUser.avatarData || '',
+                text: '',
+                imageData,
+                ts: Date.now(),
+                replyTo: state.replyTo ? { ...state.replyTo } : null,
+                reactions: {}
+              });
+              storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+              renderMessages();
+            }
+            state.replyTo = null;
+            replyBanner.classList.add('hidden');
+            showToast('Picture sent!', 'success');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // --- Auto-Tune Toggle & Presence Events ---
+      const autoTuneBtn = document.getElementById('autotune-toggle-btn');
+      function updateAutoTuneUI() {
+        autoTuneBtn.className = state.autoTuneEnabled
+          ? 'px-2 py-2 rounded-xl text-[11px] font-semibold border border-indigo-500/60 bg-indigo-600/30 text-indigo-200 transition shrink-0'
+          : 'px-2 py-2 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-indigo-300 transition shrink-0';
+      }
+      updateAutoTuneUI();
+      autoTuneBtn.addEventListener('click', () => {
+        state.autoTuneEnabled = !state.autoTuneEnabled;
+        storageSet('pulsechat_autotune_v1', state.autoTuneEnabled);
+        updateAutoTuneUI();
+        showToast(state.autoTuneEnabled ? 'Auto-Tune ON for next voice message' : 'Auto-Tune OFF', 'info');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        updatePresence(!document.hidden);
+      });
+      window.addEventListener('pagehide', () => updatePresence(false));
+
       // --- Voice Message Recording ---
       const micBtn = document.getElementById('mic-btn');
       const recordingBanner = document.getElementById('recording-banner');
@@ -2089,7 +2211,7 @@
         recordingBanner.classList.add('hidden');
       }
 
-      async function sendVoiceMessage(audioDataUrl, durationSec) {
+      async function sendVoiceMessage(audioDataUrl, durationSec, autoTuned) {
         if (!state.currentUser) return;
         if (isCurrentlyTimedOut()) {
           showToast('You are currently timed out.', 'error');
@@ -2104,6 +2226,7 @@
             authorAvatar: state.currentUser.avatarData || "",
             text: '',
             audioData: audioDataUrl,
+            autoTuned: Boolean(autoTuned),
             ts: Date.now(),
             replyTo: state.replyTo ? { ...state.replyTo } : null,
             reactions: {}
@@ -2118,6 +2241,7 @@
             authorAvatar: state.currentUser.avatarData || "",
             text: '',
             audioData: audioDataUrl,
+            autoTuned: Boolean(autoTuned),
             ts: Date.now(),
             replyTo: state.replyTo ? { ...state.replyTo } : null,
             reactions: {}
@@ -2149,8 +2273,52 @@
           recordingTimerEl.textContent = '0:00';
           recordingBanner.classList.remove('hidden');
 
+          let recordStream = stream;
+          let atCtx = null;
+          document.getElementById('autotune-active-tag').classList.toggle('hidden', !state.autoTuneEnabled);
+          if (state.autoTuneEnabled) {
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              atCtx = new AudioCtx();
+              const src = atCtx.createMediaStreamSource(stream);
+              const filter = atCtx.createBiquadFilter();
+              filter.type = 'bandpass';
+              filter.frequency.value = 1100;
+              filter.Q.value = 0.7;
+
+              const shaper = atCtx.createWaveShaper();
+              const curve = new Float32Array(256);
+              for (let i = 0; i < 256; i++) {
+                const x = (i * 2) / 256 - 1;
+                curve[i] = Math.tanh(x * 3.5);
+              }
+              shaper.curve = curve;
+
+              const delay = atCtx.createDelay();
+              delay.delayTime.value = 0.018;
+              const lfo = atCtx.createOscillator();
+              const lfoGain = atCtx.createGain();
+              lfo.frequency.value = 6.5;
+              lfoGain.gain.value = 0.004;
+              lfo.connect(lfoGain);
+              lfoGain.connect(delay.delayTime);
+              lfo.start();
+
+              const comp = atCtx.createDynamicsCompressor();
+              const dest = atCtx.createMediaStreamDestination();
+
+              src.connect(filter);
+              filter.connect(shaper);
+              shaper.connect(delay);
+              shaper.connect(comp);
+              delay.connect(comp);
+              comp.connect(dest);
+              recordStream = dest.stream;
+            } catch (e) {}
+          }
+
           const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
-          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          mediaRecorder = mimeType ? new MediaRecorder(recordStream, { mimeType }) : new MediaRecorder(recordStream);
 
           mediaRecorder.ondataavailable = (e) => {
             if (e.data && e.data.size > 0) audioChunks.push(e.data);
@@ -2158,13 +2326,14 @@
 
           mediaRecorder.onstop = () => {
             stream.getTracks().forEach(t => t.stop());
+            if (atCtx) { try { atCtx.close(); } catch (e) {} }
             stopRecordTimer();
             if (!shouldSendRecording || audioChunks.length === 0) return;
             const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
             const reader = new FileReader();
             reader.onloadend = () => {
               if (typeof reader.result === 'string') {
-                sendVoiceMessage(reader.result, Math.max(1, recordSeconds));
+                sendVoiceMessage(reader.result, Math.max(1, recordSeconds), state.autoTuneEnabled);
               }
             };
             reader.readAsDataURL(blob);
