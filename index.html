@@ -591,7 +591,7 @@
 
   <!-- Notification Settings Modal -->
   <div id="notif-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="bell" class="w-4 h-4 text-indigo-400"></i>
@@ -602,7 +602,49 @@
         </button>
       </div>
 
-      <div class="space-y-3">
+      <div class="space-y-2.5">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+          <div>
+            <p class="text-xs font-medium text-white">Phone Alerts</p>
+            <p id="notif-perm-hint" class="text-[11px] text-slate-400">Send notifications to your phone bar</p>
+          </div>
+          <input id="notif-browser-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+        </label>
+
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <label for="notif-scope-select" class="block text-xs font-medium text-white">Notify Me For</label>
+          <select id="notif-scope-select" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="all">All messages (Public &amp; DMs)</option>
+            <option value="dm">Direct Messages only</option>
+            <option value="mentions">Mentions only (@you)</option>
+            <option value="none">Muted (off)</option>
+          </select>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+          <div>
+            <p class="text-xs font-medium text-white">Mention Notifications</p>
+            <p class="text-[11px] text-slate-400">Priority alerts for @username &amp; @everyone</p>
+          </div>
+          <input id="notif-mentions-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+          <div>
+            <p class="text-xs font-medium text-white">Direct Message Alerts</p>
+            <p class="text-[11px] text-slate-400">Notify on new private DMs</p>
+          </div>
+          <input id="notif-dm-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+          <div>
+            <p class="text-xs font-medium text-white">Public Channel Alerts</p>
+            <p class="text-[11px] text-slate-400">Notify on new messages in channels</p>
+          </div>
+          <input id="notif-channel-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+        </label>
+
         <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
           <div>
             <p class="text-xs font-medium text-white">Notification Sound</p>
@@ -613,20 +655,19 @@
 
         <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
           <div>
-            <p class="text-xs font-medium text-white">Browser Alerts</p>
-            <p id="notif-perm-hint" class="text-[11px] text-slate-400">Show pop-up alerts in background</p>
+            <p class="text-xs font-medium text-white">Vibrate</p>
+            <p class="text-[11px] text-slate-400">Vibrate phone when alerts arrive</p>
           </div>
-          <input id="notif-browser-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          <input id="notif-vibrate-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
         </label>
 
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-          <label for="notif-scope-select" class="block text-xs font-medium text-white">Notify Me For</label>
-          <select id="notif-scope-select" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
-            <option value="all">All messages</option>
-            <option value="dm">Direct Messages only</option>
-            <option value="none">Muted (off)</option>
-          </select>
-        </div>
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+          <div>
+            <p class="text-xs font-medium text-white">Alert While App Is Open</p>
+            <p class="text-[11px] text-slate-400">Also send phone alerts while viewing chat</p>
+          </div>
+          <input id="notif-active-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+        </label>
       </div>
 
       <div id="notif-status-box" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 leading-relaxed"></div>
@@ -868,7 +909,9 @@
       let unsubscribeTyping = null;
       let unsubscribeMyUser = null;
       let unsubscribeChannels = null;
+      let unsubscribeRoomsMeta = null;
       let unsubscribeUsers = null;
+      const seenNotifMsgIds = new Set();
       let presenceInterval = null;
       let initialRoomSnapLoaded = false;
 
@@ -980,7 +1023,16 @@
         friends: storageGet('pulsechat_friends_v1', []),
         pendingAvatarData: null,
         viewingHandle: null,
-        notifPrefs: storageGet('pulsechat_notif_v1', { sound: true, browser: true, scope: 'all' }),
+        notifPrefs: Object.assign({
+          sound: true,
+          browser: true,
+          scope: 'all',
+          mentions: true,
+          dmAlerts: true,
+          channelAlerts: true,
+          vibrate: true,
+          whenActive: false
+        }, storageGet('pulsechat_notif_v1', {})),
         autoTuneEnabled: storageGet('pulsechat_autotune_v1', false),
         incomingRequests: [],
         outgoingRequests: [],
@@ -1435,6 +1487,39 @@
             }
             renderSidebar();
           });
+
+          if (unsubscribeRoomsMeta) unsubscribeRoomsMeta();
+          let initialRoomsMetaLoaded = false;
+          unsubscribeRoomsMeta = fbDb.collection('rooms').onSnapshot((snap) => {
+            if (!initialRoomsMetaLoaded) {
+              snap.docs.forEach(d => {
+                const data = d.data();
+                if (data && data.lastMsgId) seenNotifMsgIds.add(data.lastMsgId);
+              });
+              initialRoomsMetaLoaded = true;
+              return;
+            }
+            snap.docChanges().forEach(change => {
+              if (change.type !== 'added' && change.type !== 'modified') return;
+              const data = change.doc.data();
+              if (!data || !data.lastMsgId || seenNotifMsgIds.has(data.lastMsgId)) return;
+              seenNotifMsgIds.add(data.lastMsgId);
+              if (state.currentUser && data.lastAuthorHandle === state.currentUser.username) return;
+              const roomId = data.roomId || change.doc.id;
+              if (roomId.startsWith('dm_') && state.currentUser) {
+                const parts = roomId.slice(3).split('__');
+                if (!parts.includes(state.currentUser.username)) return;
+              }
+              notifyIncomingMessage({
+                id: data.lastMsgId,
+                authorHandle: data.lastAuthorHandle,
+                authorName: data.lastAuthorName,
+                text: data.lastType === 'text' ? data.lastPreview : '',
+                imageData: data.lastType === 'image',
+                audioData: data.lastType === 'voice'
+              }, roomId);
+            });
+          });
         }
         updateTimeoutUI();
         renderUserFooter();
@@ -1511,6 +1596,10 @@
         if (unsubscribeMyUser) {
           unsubscribeMyUser();
           unsubscribeMyUser = null;
+        }
+        if (unsubscribeRoomsMeta) {
+          unsubscribeRoomsMeta();
+          unsubscribeRoomsMeta = null;
         }
         if (unsubscribeChannels) {
           unsubscribeChannels();
@@ -1761,8 +1850,11 @@
               if (initialRoomSnapLoaded) {
                 const newest = msgs.filter(m => !prevIds.has(m.id));
                 newest.forEach(m => {
-                  if (!state.currentUser || m.authorHandle !== state.currentUser.username) {
-                    notifyIncomingMessage(m, state.activeRoomId);
+                  if (!seenNotifMsgIds.has(m.id)) {
+                    seenNotifMsgIds.add(m.id);
+                    if (!state.currentUser || m.authorHandle !== state.currentUser.username) {
+                      notifyIncomingMessage(m, state.activeRoomId);
+                    }
                   }
                 });
               }
@@ -2159,7 +2251,7 @@
             await col.doc(state.editingMsgId).update({ text, edited: true });
             state.editingMsgId = null;
           } else {
-            await col.add({
+            const payload = {
               authorHandle: state.currentUser.username,
               authorName: state.currentUser.displayName,
               authorColor: state.currentUser.color,
@@ -2168,7 +2260,9 @@
               ts: Date.now(),
               replyTo: state.replyTo ? { ...state.replyTo } : null,
               reactions: {}
-            });
+            };
+            const docRef = await col.add(payload);
+            publishRoomActivity(state.activeRoomId, docRef.id, payload);
           }
         } else {
           if (!state.messages[state.activeRoomId]) {
@@ -2329,7 +2423,7 @@
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const imageData = canvas.toDataURL('image/jpeg', 0.78);
             if (fbDb) {
-              await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add({
+              const imgPayload = {
                 authorHandle: state.currentUser.username,
                 authorName: state.currentUser.displayName,
                 authorColor: state.currentUser.color,
@@ -2339,7 +2433,9 @@
                 ts: Date.now(),
                 replyTo: state.replyTo ? { ...state.replyTo } : null,
                 reactions: {}
-              });
+              };
+              const docRef = await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add(imgPayload);
+              publishRoomActivity(state.activeRoomId, docRef.id, imgPayload);
             } else {
               if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
               state.messages[state.activeRoomId].push({
@@ -2416,7 +2512,7 @@
         }
         const label = `Voice message (${durationSec}s)`;
         if (fbDb) {
-          await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add({
+          const voicePayload = {
             authorHandle: state.currentUser.username,
             authorName: state.currentUser.displayName,
             authorColor: state.currentUser.color,
@@ -2427,7 +2523,9 @@
             ts: Date.now(),
             replyTo: state.replyTo ? { ...state.replyTo } : null,
             reactions: {}
-          });
+          };
+          const docRef = await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add(voicePayload);
+          publishRoomActivity(state.activeRoomId, docRef.id, voicePayload);
         } else {
           if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
           state.messages[state.activeRoomId].push({
@@ -3108,6 +3206,20 @@
         return new RegExp('(^|\\s)@' + uname + '(\\b|$)', 'i').test(msg.text) || /(^|\s)@(everyone|here)(\b|$)/i.test(msg.text);
       }
 
+      function publishRoomActivity(roomId, msgId, payload) {
+        if (!fbDb || !roomId || !msgId) return;
+        fbDb.collection('rooms').doc(roomId).set({
+          roomId,
+          isDm: roomId.startsWith('dm_'),
+          lastMsgId: msgId,
+          lastTs: payload.ts || Date.now(),
+          lastAuthorHandle: payload.authorHandle || '',
+          lastAuthorName: payload.authorName || '',
+          lastPreview: payload.text || (payload.imageData ? 'Sent a picture' : payload.audioData ? 'Sent a voice message' : 'New message'),
+          lastType: payload.imageData ? 'image' : payload.audioData ? 'voice' : 'text'
+        }, { merge: true }).catch(() => {});
+      }
+
       async function showPhoneNotification(title, body, opts = {}) {
         if (!('Notification' in window)) return { ok: false, reason: 'unsupported' };
         if (Notification.permission === 'default') {
@@ -3115,6 +3227,7 @@
         }
         if (Notification.permission === 'denied') return { ok: false, reason: 'denied' };
         if (Notification.permission !== 'granted') return { ok: false, reason: 'dismissed' };
+        const vibratePattern = opts.vibrate === false ? undefined : [200, 100, 200];
         try {
           if (!swRegistration && 'serviceWorker' in navigator) {
             swRegistration = await Promise.race([
@@ -3123,12 +3236,13 @@
             ]);
           }
           if (swRegistration && swRegistration.showNotification) {
-            await swRegistration.showNotification(title, {
+            const notifOpts = {
               body,
               tag: opts.tag || 'ghost-chat-msg',
-              renotify: true,
-              vibrate: [200, 100, 200]
-            });
+              renotify: true
+            };
+            if (vibratePattern) notifOpts.vibrate = vibratePattern;
+            await swRegistration.showNotification(title, notifOpts);
             return { ok: true, via: 'sw' };
           }
         } catch (e) {}
@@ -3140,26 +3254,83 @@
         }
       }
 
+      function getRoomLabelForNotif(roomId) {
+        if (!roomId) return 'Ghost Chat';
+        if (roomId.startsWith('dm_')) return 'Direct Message';
+        const ch = (state.channels || []).find(c => c.id === roomId);
+        return ch ? '#' + ch.name : '#' + roomId;
+      }
+
       function notifyIncomingMessage(msg, roomId) {
-        const prefs = state.notifPrefs || { sound: true, browser: true, scope: 'all' };
+        const prefs = state.notifPrefs || {
+          sound: true,
+          browser: true,
+          scope: 'all',
+          mentions: true,
+          dmAlerts: true,
+          channelAlerts: true,
+          vibrate: true,
+          whenActive: false
+        };
         const mentioned = isMessageMentioningMe(msg);
-        if (prefs.scope === 'none' && !mentioned) return;
-        if (prefs.scope === 'dm' && !roomId.startsWith('dm_') && !mentioned) return;
-        if (prefs.sound || mentioned) playNotifChime();
+        const isDm = roomId && roomId.startsWith('dm_');
+        const allowMention = mentioned && prefs.mentions !== false;
+
+        let shouldNotify = false;
+        if (prefs.scope === 'none') {
+          shouldNotify = allowMention;
+        } else if (prefs.scope === 'mentions') {
+          shouldNotify = allowMention;
+        } else if (prefs.scope === 'dm') {
+          shouldNotify = (isDm && prefs.dmAlerts !== false) || allowMention;
+        } else {
+          if (isDm) shouldNotify = (prefs.dmAlerts !== false) || allowMention;
+          else shouldNotify = (prefs.channelAlerts !== false) || allowMention;
+        }
+
+        if (!shouldNotify) return;
+
+        if (prefs.sound || allowMention) playNotifChime();
+
         const body = msg.imageData ? 'Sent a picture' : msg.audioData ? 'Sent a voice message' : (msg.text || 'New message');
-        const title = mentioned ? `${msg.authorName || 'Someone'} mentioned you` : (msg.authorName || 'Ghost Chat');
-        if (mentioned && !document.hidden) {
+        const sender = msg.authorName || msg.authorHandle || 'Someone';
+        const title = allowMention
+          ? `${sender} mentioned you (${getRoomLabelForNotif(roomId)})`
+          : isDm
+            ? `DM from ${sender}`
+            : `${sender} in ${getRoomLabelForNotif(roomId)}`;
+
+        if (allowMention && !document.hidden) {
           showToast(`${title}: ${body.slice(0, 60)}`, 'info');
         }
-        if (prefs.browser && (document.hidden || roomId !== state.activeRoomId || mentioned)) {
-          showPhoneNotification(title, body, { tag: 'ghost-chat-' + roomId });
+
+        if (prefs.browser !== false && (document.hidden || roomId !== state.activeRoomId || allowMention || prefs.whenActive)) {
+          showPhoneNotification(title, body, {
+            tag: 'ghost-chat-' + roomId,
+            vibrate: prefs.vibrate !== false
+          });
         }
       }
 
+      const notifMentionsToggle = document.getElementById('notif-mentions-toggle');
+      const notifDmToggle = document.getElementById('notif-dm-toggle');
+      const notifChannelToggle = document.getElementById('notif-channel-toggle');
+      const notifVibrateToggle = document.getElementById('notif-vibrate-toggle');
+      const notifActiveToggle = document.getElementById('notif-active-toggle');
+
+      function saveNotifPrefs() {
+        storageSet('pulsechat_notif_v1', state.notifPrefs);
+      }
+
       function openNotifModal() {
-        notifSoundToggle.checked = Boolean(state.notifPrefs.sound);
-        notifBrowserToggle.checked = Boolean(state.notifPrefs.browser);
+        notifSoundToggle.checked = state.notifPrefs.sound !== false;
+        notifBrowserToggle.checked = state.notifPrefs.browser !== false;
         notifScopeSelect.value = state.notifPrefs.scope || 'all';
+        notifMentionsToggle.checked = state.notifPrefs.mentions !== false;
+        notifDmToggle.checked = state.notifPrefs.dmAlerts !== false;
+        notifChannelToggle.checked = state.notifPrefs.channelAlerts !== false;
+        notifVibrateToggle.checked = state.notifPrefs.vibrate !== false;
+        notifActiveToggle.checked = Boolean(state.notifPrefs.whenActive);
         updateNotifStatusBox();
         notifModal.classList.remove('hidden');
       }
@@ -3168,7 +3339,7 @@
 
       notifSoundToggle.addEventListener('change', () => {
         state.notifPrefs.sound = notifSoundToggle.checked;
-        storageSet('pulsechat_notif_v1', state.notifPrefs);
+        saveNotifPrefs();
       });
 
       notifBrowserToggle.addEventListener('change', async () => {
@@ -3179,18 +3350,46 @@
           } catch (e) {}
         }
         state.notifPrefs.browser = notifBrowserToggle.checked;
-        storageSet('pulsechat_notif_v1', state.notifPrefs);
+        saveNotifPrefs();
         updateNotifStatusBox();
       });
 
       notifScopeSelect.addEventListener('change', () => {
         state.notifPrefs.scope = notifScopeSelect.value;
-        storageSet('pulsechat_notif_v1', state.notifPrefs);
+        saveNotifPrefs();
+      });
+
+      notifMentionsToggle.addEventListener('change', () => {
+        state.notifPrefs.mentions = notifMentionsToggle.checked;
+        saveNotifPrefs();
+      });
+
+      notifDmToggle.addEventListener('change', () => {
+        state.notifPrefs.dmAlerts = notifDmToggle.checked;
+        saveNotifPrefs();
+      });
+
+      notifChannelToggle.addEventListener('change', () => {
+        state.notifPrefs.channelAlerts = notifChannelToggle.checked;
+        saveNotifPrefs();
+      });
+
+      notifVibrateToggle.addEventListener('change', () => {
+        state.notifPrefs.vibrate = notifVibrateToggle.checked;
+        saveNotifPrefs();
+      });
+
+      notifActiveToggle.addEventListener('change', () => {
+        state.notifPrefs.whenActive = notifActiveToggle.checked;
+        saveNotifPrefs();
       });
 
       document.getElementById('test-notif-btn').addEventListener('click', async () => {
         if (state.notifPrefs.sound) playNotifChime();
-        const res = await showPhoneNotification('Ghost Chat', 'Phone notifications are working!', { tag: 'ghost-chat-test-' + Date.now() });
+        const res = await showPhoneNotification('Ghost Chat', 'Phone notifications are working!', {
+          tag: 'ghost-chat-test-' + Date.now(),
+          vibrate: state.notifPrefs.vibrate !== false
+        });
         if (res.ok) {
           updateNotifStatusBox('Phone notification sent! Check your phone notification bar.', 'ok');
         } else if (res.reason === 'denied') {
