@@ -81,6 +81,7 @@
       border-radius: 8px;
       overflow: visible;
       isolation: isolate;
+      contain: layout style;
     }
     .fx-scene-tall { margin-top: 12px; }
     .fx-bg {
@@ -130,21 +131,21 @@
       50% { opacity: 1; transform: scale(1.06); }
     }
     @keyframes fxShimmerBreath {
-      0%, 100% { opacity: 0.75; filter: blur(5px) brightness(0.95); }
-      50% { opacity: 1; filter: blur(6px) brightness(1.25); }
+      0%, 100% { opacity: 0.72; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.05); }
     }
     @keyframes fxFloatCenter {
-      0%, 100% { transform: translateX(-50%) translateY(0); filter: drop-shadow(0 0 6px rgba(255, 212, 38, 0.85)); }
-      50% { transform: translateX(-50%) translateY(-2.5px); filter: drop-shadow(0 0 10px rgba(255, 232, 110, 1)); }
+      0%, 100% { transform: translate3d(-50%, 0, 0); }
+      50% { transform: translate3d(-50%, -2.5px, 0); }
     }
     @keyframes fxCrownFloat {
-      0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1deg); }
-      50% { transform: translateX(-50%) translateY(-2.5px) rotate(2deg); }
+      0%, 100% { transform: translate3d(-50%, 0, 0) rotate(-1deg); }
+      50% { transform: translate3d(-50%, -2.5px, 0) rotate(2deg); }
     }
     @keyframes fxOrbGlide {
-      0% { left: 8%; top: 58%; transform: scale(0.88); }
-      50% { transform: scale(1.16); }
-      100% { left: 84%; top: 64%; transform: scale(0.94); }
+      0% { transform: translate3d(0px, 0px, 0) scale(0.88); }
+      50% { transform: translate3d(38px, -2px, 0) scale(1.14); }
+      100% { transform: translate3d(76px, 3px, 0) scale(0.94); }
     }
     @keyframes fxBeamSweep {
       0%, 100% { opacity: 0.55; transform: translate(-3%, -50%) scaleY(0.8); }
@@ -164,7 +165,6 @@
     /* 1. Unbeatable (Crown - Owner Exclusive, Remastered) */
     .fx-bg-unbeatable {
       background: radial-gradient(ellipse at 50% 58%, rgba(239, 68, 68, 0.75) 0%, rgba(186, 24, 56, 0.3) 50%, transparent 76%);
-      filter: blur(5px);
       animation: fxPulseGlow 2.1s ease-in-out infinite;
     }
     .fx-txt-unbeatable {
@@ -174,8 +174,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.65px #5d071b;
-      filter: drop-shadow(0 0 6px rgba(255, 83, 107, 0.9)) drop-shadow(0 1px 2px #450a0a);
-      animation: auraShift 2.4s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
     .fx-crown-top {
       position: absolute;
@@ -184,11 +183,12 @@
       transform: translateX(-50%);
       width: 21px;
       height: 15px;
-      filter: drop-shadow(0 0 6px rgba(255, 54, 85, 0.95));
       animation: fxCrownFloat 2s ease-in-out infinite;
     }
     .fx-orb-glide {
       position: absolute;
+      left: 8%;
+      top: 58%;
       width: 11px;
       height: 11px;
       border-radius: 9999px;
@@ -202,7 +202,6 @@
     .fx-scene-tall { margin-top: 20px !important; }
     .fx-bg-global_1 {
       background: radial-gradient(ellipse at 50% 62%, rgba(250, 204, 21, 0.75) 0%, rgba(245, 158, 11, 0.28) 55%, transparent 78%);
-      filter: blur(5px);
       animation: fxShimmerBreath 2.2s ease-in-out infinite;
     }
     .fx-txt-global_1 {
@@ -212,8 +211,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.65px #854d0e;
-      filter: drop-shadow(0 0 7px rgba(255, 208, 0, 0.9)) drop-shadow(0 1px 2px #713f12);
-      animation: auraShift 2.5s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
     .fx-halo-top {
       position: absolute;
@@ -222,7 +220,6 @@
       transform: translateX(-50%);
       width: 114px;
       height: 33px;
-      filter: drop-shadow(0 0 6px rgba(255, 212, 38, 0.95));
       pointer-events: none;
       animation: fxFloatCenter 2.3s ease-in-out infinite;
     }
@@ -230,7 +227,6 @@
     /* 3. The Limitless (Remastered) */
     .fx-bg-limitless {
       background: radial-gradient(ellipse at 50% 50%, rgba(220, 38, 38, 0.42), transparent 72%);
-      filter: blur(5px);
       animation: fxPulseGlow 2.1s ease-in-out infinite;
     }
     .fx-txt-limitless {
@@ -240,14 +236,12 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.65px #4b0010;
-      filter: drop-shadow(0 0 6px rgba(255, 48, 72, 0.9)) drop-shadow(0 1px 2px #4b0010);
-      animation: auraShift 2.4s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 4. Unyielding (Remastered) */
     .fx-bg-unyielding {
       background: radial-gradient(ellipse at 50% 50%, rgba(255, 35, 71, 0.85), rgba(176, 0, 38, 0.36) 52%, transparent 78%);
-      filter: blur(5px);
       animation: fxPulseGlow 1.7s ease-in-out infinite;
     }
     .fx-beam-unyielding {
@@ -268,8 +262,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.55px #260008;
-      filter: drop-shadow(0 0 7px rgba(224, 0, 50, 0.92)) drop-shadow(0 1px 2px #260008);
-      animation: auraShift 2.4s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 5. Patriot (Remastered) */
@@ -286,8 +279,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.6px #312e81;
-      filter: drop-shadow(0 0 7px rgba(99, 102, 241, 0.92)) drop-shadow(0 1px 2px #1e1b4b);
-      animation: auraShift 2.8s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 6. Clown (Remastered — Crimson/Gold/Blue sweep + tumbling confetti) */
@@ -298,8 +290,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.65px #1e1b4b;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.88));
-      animation: auraShift 3.2s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 7. Mangomaniac */
@@ -313,14 +304,12 @@
       -webkit-text-fill-color: transparent;
       font-weight: 800;
       -webkit-text-stroke: 0.6px #78350f;
-      filter: drop-shadow(0 0 6px rgba(245,158,11,0.55));
-      animation: auraShift 2.8s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 8. Cat Whisperer (Remastered) */
     .fx-bg-cat_whisperer {
       background: radial-gradient(ellipse at 50% 50%, rgba(217, 70, 239, 0.25), transparent 72%);
-      filter: blur(5px);
       animation: fxPulseGlow 2.8s ease-in-out infinite;
     }
     .fx-txt-cat_whisperer {
@@ -330,8 +319,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.7px #a855f7;
-      filter: drop-shadow(0 0 6px rgba(213, 138, 255, 0.82)) drop-shadow(0 1px 2px #61316e);
-      animation: auraShift 3s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 9. ??? Mystery */
@@ -345,14 +333,21 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.45px #2e1065;
-      filter: drop-shadow(0 0 6px rgba(139,92,246,0.75));
-      animation: auraShift 3s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
 
     /* 10. Soul Collector */
     .fx-bg-soul_collector {
       background: radial-gradient(ellipse at 50% 50%, rgba(15,23,42,0.92) 0%, rgba(71,85,105,0.3) 54%, transparent 78%);
     }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .view-smooth-enter {
+      animation: viewFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .fx-txt-soul_collector {
       background: linear-gradient(90deg, #0f172a, #475569, #94a3b8, #1e293b, #0f172a);
       background-size: 200% auto;
@@ -360,8 +355,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: 900;
       -webkit-text-stroke: 0.55px #94a3b8;
-      filter: drop-shadow(0 0 6px rgba(15,23,42,0.9));
-      animation: auraShift 3.2s linear infinite;
+      animation: auraShift 4.2s linear infinite;
     }
   </style>
   <style id="dynamic-accent-style"></style>
@@ -689,22 +683,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
-            <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
-            <select id="translate-lang-select" aria-label="Translation language" class="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer">
-              <option value="en" class="bg-slate-900">English</option>
-              <option value="ar" class="bg-slate-900">العربية</option>
-              <option value="zh-CN" class="bg-slate-900">中文</option>
-              <option value="es" class="bg-slate-900">Español</option>
-              <option value="fr" class="bg-slate-900">Français</option>
-              <option value="de" class="bg-slate-900">Deutsch</option>
-              <option value="tr" class="bg-slate-900">Türkçe</option>
-              <option value="ru" class="bg-slate-900">Русский</option>
-              <option value="ja" class="bg-slate-900">日本語</option>
-              <option value="pt" class="bg-slate-900">Português</option>
-            </select>
-          </div>
-          <button type="button" id="auto-translate-btn" title="Auto-translate incoming messages" class="px-2 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white text-xs font-medium transition flex items-center gap-1">
+          <button type="button" id="auto-translate-btn" title="Auto-translate incoming messages" class="px-2 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white text-[11px] font-semibold transition flex items-center gap-1 shrink-0">
             <span>Auto</span>
           </button>
           <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-900 border border-slate-800 shrink-0" role="group" aria-label="View mode">
@@ -748,8 +727,21 @@
       <div id="entrance-banner" class="hidden pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-indigo-500/40 shadow-lg text-xs text-indigo-200 font-medium backdrop-blur-md"></div>
 
       <div id="chat-stage-wrap" class="relative z-10 flex-1 min-h-0 flex flex-col">
+      <!-- Pinned Message Banner -->
+      <div id="pinned-msg-banner" class="hidden relative z-10 mx-3 sm:mx-6 mt-2 px-3 py-2 rounded-xl bg-slate-900/95 border border-amber-500/35 flex items-center justify-between gap-2 text-xs shadow-md cursor-pointer hover:border-amber-400/60 transition shrink-0">
+        <div id="pinned-msg-jump" class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="text-amber-400 shrink-0">📌</span>
+          <div class="min-w-0 flex-1 truncate">
+            <span id="pinned-msg-author" class="font-semibold text-amber-200 mr-1.5"></span>
+            <span id="pinned-msg-text" class="text-slate-300"></span>
+          </div>
+        </div>
+        <button type="button" id="unpin-msg-btn" class="hidden p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0" title="Unpin message">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
       <!-- Messages Feed -->
-      <div id="messages-container" class="relative z-10 flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 space-y-0.5"></div>
+      <div id="messages-container" dir="auto" class="relative z-10 flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 space-y-0.5"></div>
 
       <!-- Typing Indicator -->
       <div id="typing-indicator" class="hidden relative z-10 px-4 sm:px-6 py-1.5 text-xs text-slate-300 flex items-center gap-2 shrink-0">
@@ -848,10 +840,23 @@
             </div>
           </div>
 
-          <label for="chat-image-input" class="p-2 rounded-xl text-slate-400 hover:text-sky-400 hover:bg-slate-800 transition cursor-pointer shrink-0" title="Send picture">
-            <i data-lucide="image" class="w-5 h-5"></i>
-          </label>
-          <input id="chat-image-input" type="file" accept="image/*" class="hidden" />
+          <div class="relative shrink-0">
+            <button type="button" id="media-picker-btn" class="p-2 rounded-xl text-slate-400 hover:text-sky-400 hover:bg-slate-800 transition cursor-pointer" title="Camera, Images &amp; Videos">
+              <i data-lucide="image" class="w-5 h-5"></i>
+            </button>
+            <div id="media-picker-popover" class="hidden absolute bottom-12 left-0 z-30 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 shadow-2xl w-52 space-y-1">
+              <button type="button" id="media-camera-btn" class="w-full px-3 py-2 rounded-xl hover:bg-slate-800 text-left text-xs font-medium text-slate-100 flex items-center gap-2.5 transition">
+                <span class="text-base">📷</span>
+                <span>Camera</span>
+              </button>
+              <button type="button" id="media-gallery-btn" class="w-full px-3 py-2 rounded-xl hover:bg-slate-800 text-left text-xs font-medium text-slate-100 flex items-center gap-2.5 transition">
+                <span class="text-base">🖼️</span>
+                <span>Images &amp; Videos</span>
+              </button>
+            </div>
+            <input id="chat-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="chat-image-input" type="file" accept="image/*,video/*" class="hidden" />
+          </div>
 
           <textarea id="message-input" rows="1" placeholder="Message #general..."
             class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 resize-none focus:outline-none py-2 max-h-32 leading-relaxed"></textarea>
@@ -926,11 +931,37 @@
             </div>
 
             <!-- Posts Feed Container -->
-            <div id="posts-feed-list" class="space-y-3.5 pb-6"></div>
+            <div id="posts-feed-list" dir="auto" class="space-y-3.5 pb-6"></div>
           </div>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Forward Message Modal -->
+  <div id="forward-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="forward" class="w-4 h-4 text-emerald-400"></i>
+          <h3 class="text-sm font-bold text-white">Forward Message</h3>
+        </div>
+        <button type="button" id="close-forward-modal" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1">
+        <div id="forward-msg-preview" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 truncate"></div>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 pointer-events-none">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          </span>
+          <input id="forward-room-search" type="text" placeholder="Search channels or DMs..."
+            class="w-full pl-8 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div id="forward-rooms-list" class="space-y-1.5"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Post Composer Modal -->
@@ -1378,12 +1409,16 @@
             <p class="text-[11px] font-semibold text-slate-400 mb-1">Bio</p>
             <p id="view-profile-bio" class="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed"></p>
           </div>
-          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <div class="pt-2 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-400 mb-0.5">Status</p>
+              <p id="view-profile-last-seen" class="text-xs text-slate-300"></p>
+            </div>
             <div>
               <p class="text-[11px] font-semibold text-slate-400 mb-0.5">Member Since</p>
               <p id="view-profile-since" class="text-xs text-slate-300"></p>
             </div>
-            <div id="view-profile-time-box" class="hidden text-right">
+            <div id="view-profile-time-box" class="hidden sm:text-right">
               <p class="text-[11px] font-semibold text-slate-400 mb-0.5">Local Time</p>
               <p id="view-profile-time" class="text-xs text-slate-300"></p>
             </div>
@@ -1593,6 +1628,39 @@
             </div>
             <input id="setting-enter-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
           </label>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="languages" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                <div>
+                  <p class="text-xs font-medium text-white">Message Translation Language</p>
+                  <p class="text-[11px] text-slate-400">Target language for chat messages</p>
+                </div>
+              </div>
+              <select id="translate-lang-select" aria-label="Translation language" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="en" class="bg-slate-900">English</option>
+                <option value="ar" class="bg-slate-900">العربية</option>
+                <option value="zh-CN" class="bg-slate-900">中文</option>
+                <option value="es" class="bg-slate-900">Español</option>
+                <option value="fr" class="bg-slate-900">Français</option>
+                <option value="de" class="bg-slate-900">Deutsch</option>
+                <option value="tr" class="bg-slate-900">Türkçe</option>
+                <option value="ru" class="bg-slate-900">Русский</option>
+                <option value="ja" class="bg-slate-900">日本語</option>
+                <option value="pt" class="bg-slate-900">Português</option>
+              </select>
+            </div>
+            <label class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-medium text-white">Translate Website to Phone Language</p>
+                  <span id="phone-lang-detected-badge" class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase">EN</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Translates menus &amp; buttons (keeps messages untouched)</p>
+              </div>
+              <input id="setting-phone-lang-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600 shrink-0" />
+            </label>
+          </div>
           <button type="button" id="settings-open-notif-btn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition flex items-center justify-center gap-2">
             <i data-lucide="bell" class="w-4 h-4"></i>
             <span>Open Notification Settings</span>
@@ -1842,7 +1910,10 @@
         CHANNELS: 'pulsechat_channels_v1',
         MESSAGES: 'pulsechat_messages_v1',
         POSTS: 'pulsechat_posts_v1',
-        SAVED_POSTS: 'pulsechat_saved_posts_v1'
+        SAVED_POSTS: 'pulsechat_saved_posts_v1',
+        UNREAD: 'pulsechat_unread_v1',
+        UNREAD_MENTIONS: 'pulsechat_unread_mentions_v1',
+        PINNED: 'pulsechat_pinned_v1'
       };
 
       const DEFAULT_CHANNELS = [
@@ -1921,6 +1992,10 @@
         pendingStickerName: '',
         posts: storageGet('pulsechat_posts_v1', []),
         savedPosts: storageGet('pulsechat_saved_posts_v1', []),
+        unreadCounts: storageGet('pulsechat_unread_v1', {}),
+        unreadMentions: storageGet('pulsechat_unread_mentions_v1', {}),
+        pinnedMessages: storageGet('pulsechat_pinned_v1', {}),
+        roomReadBy: {},
         viewMode: 'chat',
         postTab: 'foryou',
         postVibe: 'all',
@@ -1931,7 +2006,8 @@
           darkness: 70,
           compact: false,
           timestamps: true,
-          enterToSend: true
+          enterToSend: true,
+          translateUiToPhone: false
         })
       };
 
@@ -2078,6 +2154,7 @@
       }
 
       function safeCreateIcons(rootEl = null) {
+        try { if (typeof observeFxScenes === 'function') observeFxScenes(rootEl); } catch (e) {}
         try {
           if (typeof lucide === 'undefined' || !lucide.createIcons) return;
           if (rootEl) {
@@ -2447,7 +2524,7 @@
       function spawnRandomFxParticle(scene) {
         const fx = scene.getAttribute('data-fx');
         const layer = scene.querySelector('.fx-particles');
-        if (!fx || !layer || layer.childElementCount >= 6) return;
+        if (!fx || !layer || layer.childElementCount >= 3) return;
 
         const rand = (min, max) => min + Math.random() * (max - min);
         const p = document.createElement('span');
@@ -2466,7 +2543,7 @@
         if (fx === 'unbeatable') {
           if (Math.random() < 0.6) {
             p.innerHTML = '<svg width="11" height="11" viewBox="0 0 20 20" fill="none"><path d="M10 0L11.8 8.2L20 10L11.8 11.8L10 20L8.2 11.8L0 10L8.2 8.2L10 0Z" fill="#ffffff"/></svg>';
-            p.style.filter = 'drop-shadow(0 0 4px #ffffff)';
+            
           } else {
             const sz = rand(4, 7).toFixed(0) + 'px';
             p.style.width = sz;
@@ -2491,7 +2568,7 @@
             p.style.height = sz;
             p.style.borderRadius = '9999px';
             p.style.background = 'radial-gradient(circle, rgba(254,240,138,0.85), rgba(250,204,21,0.15) 70%, transparent)';
-            p.style.filter = 'blur(1px)';
+            
           } else {
             p.style.width = '2.5px';
             p.style.height = rand(10, 17).toFixed(0) + 'px';
@@ -2509,7 +2586,7 @@
               'M3 16C7 11 5 6 12 2'
             ];
             const pathD = bolts[Math.floor(Math.random() * bolts.length)];
-            p.innerHTML = `<svg width="16" height="18" viewBox="0 0 16 18" fill="none" style="filter:drop-shadow(0 0 4px #ff3048)"><path d="${pathD}" stroke="#ff3048" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+            p.innerHTML = `<svg width="16" height="18" viewBox="0 0 16 18" fill="none" ><path d="${pathD}" stroke="#ff3048" stroke-width="1.8" stroke-linecap="round"/></svg>`;
             p.style.animation = 'fxBoltFlash 0.48s steps(2, end) forwards';
             dur = 500;
           } else {
@@ -2518,7 +2595,7 @@
             p.style.height = sz;
             p.style.borderRadius = '45% 55% 60% 40%';
             p.style.border = '1.5px solid rgba(201, 29, 61, 0.72)';
-            p.style.filter = 'blur(1.5px)';
+            
             p.style.animation = 'fxSmokeWisp 1.8s ease-out forwards';
             dur = 1800;
           }
@@ -2597,17 +2674,48 @@
         setTimeout(() => { if (p.parentNode) p.remove(); }, dur + 50);
       }
 
+      const visibleFxScenes = new Set();
+      const fxSceneObserver = ('IntersectionObserver' in window)
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) visibleFxScenes.add(entry.target);
+              else visibleFxScenes.delete(entry.target);
+            });
+          }, { rootMargin: '60px' })
+        : null;
+
+      function observeFxScenes(root) {
+        if (!fxSceneObserver) return;
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.fx-scene[data-fx]').forEach(sc => {
+          if (!sc.dataset.fxObserved) {
+            sc.dataset.fxObserved = '1';
+            fxSceneObserver.observe(sc);
+          }
+        });
+      }
+
       if (!window.__ghostFxInterval) {
         window.__ghostFxInterval = setInterval(() => {
           if (document.hidden) return;
-          const scenes = document.querySelectorAll('.fx-scene[data-fx]');
-          const vh = window.innerHeight || 800;
-          scenes.forEach(sc => {
-            const rect = sc.getBoundingClientRect();
-            if (rect.width === 0 || rect.bottom < 0 || rect.top > vh) return;
-            if (Math.random() < 0.72) spawnRandomFxParticle(sc);
-          });
-        }, 320);
+          let candidates = [];
+          if (fxSceneObserver) {
+            visibleFxScenes.forEach(sc => {
+              if (!sc.isConnected) visibleFxScenes.delete(sc);
+              else candidates.push(sc);
+            });
+          } else {
+            candidates = Array.from(document.querySelectorAll('.fx-scene[data-fx]')).slice(0, 8);
+          }
+          if (candidates.length === 0) return;
+          const maxSpawns = Math.min(4, candidates.length);
+          for (let i = 0; i < maxSpawns; i++) {
+            const pick = candidates.length <= 4
+              ? candidates[i]
+              : candidates[Math.floor(Math.random() * candidates.length)];
+            if (pick && Math.random() < 0.78) spawnRandomFxParticle(pick);
+          }
+        }, 650);
       }
 
       async function awardXp(amount) {
@@ -3137,11 +3245,20 @@
           let initialRoomsMetaLoaded = false;
           unsubscribeRoomsMeta = fbDb.collection('rooms').onSnapshot((snap) => {
             let addedPeer = false;
+            let activePinChanged = false;
             snap.docs.forEach(d => {
               const rid = d.id;
               const data = d.data();
               if (data && (data.wallpaperData || data.wallpaperPreset)) {
                 state.roomWallpapers[rid] = { data: data.wallpaperData || '', preset: data.wallpaperPreset || '' };
+              }
+              if (data && data.pinnedMsg !== undefined) {
+                if (data.pinnedMsg) state.pinnedMessages[rid] = data.pinnedMsg;
+                else delete state.pinnedMessages[rid];
+                if (rid === state.activeRoomId) activePinChanged = true;
+              }
+              if (data && data.readBy) {
+                state.roomReadBy[rid] = data.readBy;
               }
               if (rid.startsWith('dm_') && state.currentUser) {
                 const parts = rid.slice(3).split('__');
@@ -3152,7 +3269,8 @@
                 }
               }
             });
-            if (addedPeer) renderSidebar();
+            if (activePinChanged) renderPinnedBanner();
+            if (addedPeer) scheduleRenderSidebar();
             if (!initialRoomsMetaLoaded) {
               snap.docs.forEach(d => {
                 const data = d.data();
@@ -3161,6 +3279,7 @@
               initialRoomsMetaLoaded = true;
               return;
             }
+            let unreadChanged = false;
             snap.docChanges().forEach(change => {
               if (change.type !== 'added' && change.type !== 'modified') return;
               const data = change.doc.data();
@@ -3174,6 +3293,13 @@
                 const other = parts.find(p => p !== state.currentUser.username) || parts[0];
                 addDmPeer(other);
               }
+              if (roomId !== state.activeRoomId || state.viewMode === 'posts') {
+                state.unreadCounts[roomId] = (state.unreadCounts[roomId] || 0) + 1;
+                if (data.lastPreview && isMessageMentioningMe({ text: data.lastPreview })) {
+                  state.unreadMentions[roomId] = (state.unreadMentions[roomId] || 0) + 1;
+                }
+                unreadChanged = true;
+              }
               notifyIncomingMessage({
                 id: data.lastMsgId,
                 authorHandle: data.lastAuthorHandle,
@@ -3183,6 +3309,11 @@
                 audioData: data.lastType === 'voice'
               }, roomId);
             });
+            if (unreadChanged) {
+              storageSet(STORAGE_KEYS.UNREAD, state.unreadCounts);
+              storageSet(STORAGE_KEYS.UNREAD_MENTIONS, state.unreadMentions);
+              scheduleRenderSidebar();
+            }
           });
         }
         checkDeepLinkAddUser();
@@ -3328,11 +3459,16 @@
               active ? 'bg-indigo-600/20 text-indigo-300 font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70'
             }`;
 
+            const unread = state.unreadCounts[ch.id] || 0;
+            const mentions = state.unreadMentions[ch.id] || 0;
+            const badgeHtml = mentions > 0
+              ? `<span class="ml-auto px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none shrink-0">@${mentions > 99 ? '99+' : mentions}</span>`
+              : (unread > 0 ? `<span class="ml-auto px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold leading-none shrink-0">${unread > 99 ? '99+' : unread}</span>` : '');
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.setAttribute('data-channel-id', ch.id);
-            btn.className = 'flex-1 min-w-0 px-2.5 py-2 text-sm flex items-center gap-2 text-left';
-            btn.innerHTML = `<i data-lucide="hash" class="w-4 h-4 shrink-0 ${active ? 'text-indigo-400' : 'text-slate-500'}"></i><span class="truncate">${escapeHtml(ch.name)}</span>`;
+            btn.className = `flex-1 min-w-0 px-2.5 py-2 text-sm flex items-center gap-2 text-left ${unread > 0 && !active ? 'text-white font-semibold' : ''}`;
+            btn.innerHTML = `<i data-lucide="hash" class="w-4 h-4 shrink-0 ${active ? 'text-indigo-400' : 'text-slate-500'}"></i><span class="truncate">${escapeHtml(ch.name)}</span>${badgeHtml}`;
             row.appendChild(btn);
 
             if (amOwner && ch.id !== 'general') {
@@ -3375,20 +3511,31 @@
               active ? 'bg-indigo-600/20 text-indigo-300 font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70'
             }`;
             const streakRec = state.streaks[roomId];
-            const streakBadge = (streakRec && streakRec.count > 0) ? `<span class="ml-auto text-[10px] text-orange-300 font-semibold shrink-0">🔥${streakRec.count}</span>` : '';
+            const streakBadge = (streakRec && streakRec.count > 0) ? `<span class="text-[10px] text-orange-300 font-semibold shrink-0">🔥${streakRec.count}</span>` : '';
+            const dmUnread = state.unreadCounts[roomId] || 0;
+            const dmUnreadBadge = dmUnread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold leading-none shrink-0">${dmUnread > 99 ? '99+' : dmUnread}</span>` : '';
             btn.innerHTML = `
               <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 relative" style="background:${prof.color || '#4f46e5'}">
                 ${prof.avatarData ? `<img src="${prof.avatarData}" alt="" class="w-6 h-6 rounded-full object-cover" />` : getInitials(prof.displayName || friendHandle)}
                 <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${statusColor} border border-slate-900"></span>
               </div>
-              <span class="truncate">${escapeHtml(prof.displayName || friendHandle)}</span>
-              ${streakBadge}
+              <span class="truncate ${dmUnread > 0 && !active ? 'text-white font-semibold' : ''}">${escapeHtml(prof.displayName || friendHandle)}</span>
+              <span class="ml-auto flex items-center gap-1 shrink-0">${streakBadge}${dmUnreadBadge}</span>
             `;
             dmListEl.appendChild(btn);
           });
         }
 
         safeCreateIcons();
+      }
+
+      let renderSidebarRaf = null;
+      function scheduleRenderSidebar() {
+        if (renderSidebarRaf) return;
+        renderSidebarRaf = requestAnimationFrame(() => {
+          renderSidebarRaf = null;
+          renderSidebar();
+        });
       }
 
       document.getElementById('room-search').addEventListener('input', (e) => {
@@ -3417,12 +3564,16 @@
             addDmPeer(other, true);
           }
           state.activeRoomId = roomId;
+          delete state.unreadCounts[roomId];
+          delete state.unreadMentions[roomId];
+          storageSet(STORAGE_KEYS.UNREAD, state.unreadCounts);
+          storageSet(STORAGE_KEYS.UNREAD_MENTIONS, state.unreadMentions);
           state.replyTo = null;
           state.editingMsgId = null;
           if (replyBanner) replyBanner.classList.add('hidden');
-          if (userProfileModal) userProfileModal.classList.add('hidden');
-          if (friendsModal) friendsModal.classList.add('hidden');
-          if (settingsModal) settingsModal.classList.add('hidden');
+          document.getElementById('user-profile-modal')?.classList.add('hidden');
+          document.getElementById('friends-modal')?.classList.add('hidden');
+          document.getElementById('settings-modal')?.classList.add('hidden');
           toggleSidebar(false);
           renderSidebar();
           renderActiveRoom();
@@ -3519,21 +3670,36 @@
         }
 
         applyActiveRoomWallpaper();
+        renderPinnedBanner();
         if (Array.isArray(state.messages[state.activeRoomId])) {
           renderMessages();
         } else {
           messagesContainer.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Loading messages...</div>';
         }
+        markRoomRead(state.activeRoomId);
 
         if (fbDb) {
           if (unsubscribeRoomWallpaper) unsubscribeRoomWallpaper();
-          if (state.activeRoomId.startsWith('dm_')) {
-            unsubscribeRoomWallpaper = fbDb.collection('rooms').doc(state.activeRoomId).onSnapshot((doc) => {
-              const d = doc.exists ? doc.data() : {};
-              state.roomWallpapers[state.activeRoomId] = { data: d.wallpaperData || '', preset: d.wallpaperPreset || '' };
+          const watchedRoomId = state.activeRoomId;
+          unsubscribeRoomWallpaper = fbDb.collection('rooms').doc(watchedRoomId).onSnapshot((doc) => {
+            const d = doc.exists ? doc.data() : {};
+            if (watchedRoomId.startsWith('dm_')) {
+              state.roomWallpapers[watchedRoomId] = { data: d.wallpaperData || '', preset: d.wallpaperPreset || '' };
               applyActiveRoomWallpaper();
-            }, () => {});
-          }
+            }
+            if (d.pinnedMsg !== undefined) {
+              if (d.pinnedMsg) state.pinnedMessages[watchedRoomId] = d.pinnedMsg;
+              else delete state.pinnedMessages[watchedRoomId];
+              storageSet(STORAGE_KEYS.PINNED, state.pinnedMessages);
+              if (watchedRoomId === state.activeRoomId) renderPinnedBanner();
+            }
+            if (d.readBy) {
+              state.roomReadBy[watchedRoomId] = d.readBy;
+              if (watchedRoomId === state.activeRoomId && watchedRoomId.startsWith('dm_')) {
+                scheduleRenderMessages();
+              }
+            }
+          }, () => {});
 
           if (unsubscribeEntrances) unsubscribeEntrances();
           let initEntranceLoaded = false;
@@ -3594,6 +3760,7 @@
                 });
               }
               initialRoomSnapLoaded = true;
+              markRoomRead(state.activeRoomId);
               renderMessages();
               if (state.autoTranslate) {
                 msgs.slice(-8).forEach(m => {
@@ -3641,7 +3808,111 @@
       let lastRenderedRoomId = null;
       let lastRenderedQuery = '';
 
-      function getMessageSignature(msg, isGrouped, isOwn, canDelete, cachedProf, isMutedRevealed) {
+      const lastReadMarkSent = {};
+      function markRoomRead(roomId) {
+        if (!fbDb || !state.currentUser || state.isGuest || !roomId || !roomId.startsWith('dm_')) return;
+        const now = Date.now();
+        if (lastReadMarkSent[roomId] && (now - lastReadMarkSent[roomId]) < 2500) return;
+        lastReadMarkSent[roomId] = now;
+        const me = state.currentUser.username;
+        state.roomReadBy[roomId] = { ...(state.roomReadBy[roomId] || {}), [me]: now };
+        fbDb.collection('rooms').doc(roomId).set({ readBy: { [me]: now } }, { merge: true }).catch(() => {});
+      }
+
+      function renderPinnedBanner() {
+        const banner = document.getElementById('pinned-msg-banner');
+        if (!banner) return;
+        const pin = state.pinnedMessages[state.activeRoomId];
+        if (!pin || !pin.id) {
+          banner.classList.add('hidden');
+          return;
+        }
+        document.getElementById('pinned-msg-author').textContent = (pin.authorName || 'User') + ':';
+        document.getElementById('pinned-msg-text').textContent = pin.text || 'Message';
+        const canUnpin = Boolean(state.currentUser && !state.isGuest && (state.activeRoomId.startsWith('dm_') || isOwnerUser(state.currentUser.username)));
+        document.getElementById('unpin-msg-btn')?.classList.toggle('hidden', !canUnpin);
+        banner.classList.remove('hidden');
+        safeCreateIcons(banner);
+      }
+
+      function extractYouTubeId(url) {
+        try {
+          const u = new URL(url);
+          const host = u.hostname.replace(/^www\./, '');
+          if (host === 'youtu.be') return (u.pathname.slice(1).split('/')[0] || '').slice(0, 15);
+          if (host === 'youtube.com' || host === 'm.youtube.com') {
+            if (u.pathname === '/watch') return (u.searchParams.get('v') || '').slice(0, 15);
+            if (u.pathname.startsWith('/shorts/')) return (u.pathname.split('/')[2] || '').slice(0, 15);
+            if (u.pathname.startsWith('/embed/')) return (u.pathname.split('/')[2] || '').slice(0, 15);
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      function renderRichEmbedsHtml(text) {
+        if (!text || typeof text !== 'string') return '';
+        const matches = text.match(/https?:\/\/[^\s<>"']+/gi);
+        if (!matches || matches.length === 0) return '';
+        const seen = new Set();
+        const cards = [];
+        for (const raw of matches) {
+          const clean = raw.replace(/[.,!?;:)]+$/, '');
+          if (!clean || seen.has(clean)) continue;
+          seen.add(clean);
+          const ytId = extractYouTubeId(clean);
+          if (ytId && /^[a-zA-Z0-9_-]{6,15}$/.test(ytId)) {
+            cards.push(`
+              <div class="mt-2 max-w-xs sm:max-w-sm rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-sm">
+                <div class="relative aspect-video bg-black cursor-pointer group/yt" data-play-yt="${escapeHtml(ytId)}">
+                  <img src="https://i.ytimg.com/vi/${escapeHtml(ytId)}/hqdefault.jpg" loading="lazy" alt="YouTube video" class="w-full h-full object-cover opacity-90 group-hover/yt:opacity-100 transition" />
+                  <div class="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/yt:bg-black/15 transition">
+                    <div class="w-12 h-9 rounded-xl bg-rose-600 group-hover/yt:bg-rose-500 flex items-center justify-center text-white shadow-lg transition">
+                      <span class="text-sm leading-none ml-0.5">▶</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] border-t border-slate-800/80">
+                  <span class="font-semibold text-rose-300">▶ YouTube</span>
+                  <a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white truncate">Open ↗</a>
+                </div>
+              </div>
+            `);
+          } else {
+            let host = '';
+            let path = '';
+            try {
+              const u = new URL(clean);
+              host = u.hostname.replace(/^www\./, '');
+              path = (u.pathname + u.search).slice(0, 48);
+            } catch (e) { continue; }
+            if (host.includes('tiktok.com')) {
+              cards.push(`
+                <a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="mt-2 max-w-xs rounded-xl bg-slate-950 border border-pink-500/35 hover:border-pink-400/70 px-3 py-2 flex items-center justify-between gap-2.5 transition">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-bold text-pink-300">🎵 TikTok Video</p>
+                    <p class="text-[10px] text-slate-400 truncate">${escapeHtml(host + (path === '/' ? '' : path))}</p>
+                  </div>
+                  <span class="px-2 py-1 rounded-lg bg-pink-500/20 text-pink-200 text-[10px] font-semibold shrink-0">Watch ↗</span>
+                </a>
+              `);
+            } else {
+              cards.push(`
+                <a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="mt-2 max-w-xs sm:max-w-sm rounded-xl bg-slate-950/90 border border-slate-800 hover:border-indigo-500/50 px-3 py-2 flex items-center justify-between gap-2.5 transition">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-semibold text-indigo-300 truncate">🔗 ${escapeHtml(host)}</p>
+                    <p class="text-[10px] text-slate-400 truncate">${escapeHtml(clean)}</p>
+                  </div>
+                  <span class="text-[11px] text-slate-400 shrink-0">↗</span>
+                </a>
+              `);
+            }
+          }
+          if (cards.length >= 2) break;
+        }
+        return cards.join('');
+      }
+
+      function getMessageSignature(msg, isGrouped, isOwn, canDelete, cachedProf, isMutedRevealed, isSeen, canPin) {
         const avatarSrc = (cachedProf && cachedProf.avatarData) || msg.authorAvatar || '';
         const avatarColor = (cachedProf && cachedProf.color) || msg.authorColor || '#4f46e5';
         const dname = (cachedProf && cachedProf.displayName) || msg.authorName || '';
@@ -3667,6 +3938,9 @@
           stSaved,
           msg.memeData || null,
           msg.amaData || null,
+          msg.forwardedFrom ? 1 : 0,
+          msg.imageData ? msg.imageData.length : 0,
+          msg.videoData ? msg.videoData.length : 0,
           avatarSrc.length,
           avatarColor,
           dname,
@@ -3675,11 +3949,13 @@
           nEff,
           trans,
           tLoad,
-          state.userSettings.timestamps ? 1 : 0
+          state.userSettings.timestamps ? 1 : 0,
+          isSeen ? 1 : 0,
+          canPin ? 1 : 0
         ]);
       }
 
-      function buildMessageRowElement(msg, idx, filtered, allowAnim) {
+      function buildMessageRowElement(msg, idx, filtered, allowAnim, isSeen) {
         if (state.mutedUsers.includes(msg.authorHandle) && !state.revealedMutedIds.has(msg.id)) {
           const mutedRow = document.createElement('div');
           mutedRow.setAttribute('data-msg-id', msg.id);
@@ -3696,6 +3972,7 @@
         );
         const isOwn = state.currentUser && msg.authorHandle === state.currentUser.username;
         const canDelete = isOwn || (state.currentUser && isOwnerUser(state.currentUser.username));
+        const canPin = Boolean(state.currentUser && !state.isGuest && (state.activeRoomId.startsWith('dm_') || isOwnerUser(state.currentUser.username)));
         const msgIsOwner = isOwnerUser(msg.authorHandle);
         const row = document.createElement('div');
         const isMentioningMe = Boolean(
@@ -3792,8 +4069,24 @@
                 ${msg.edited ? '<span class="text-[10px] text-slate-500 italic">(edited)</span>' : ''}
               </div>
             `}
+            ${msg.forwardedFrom ? `
+              <div class="mb-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/80 border border-slate-800 text-[10px] text-emerald-300 font-medium">
+                <i data-lucide="forward" class="w-3 h-3"></i>
+                <span>Forwarded from ${escapeHtml(msg.forwardedFrom.authorName || 'Chat')}</span>
+              </div>
+            ` : ''}
             ${replyHtml}
             ${attachmentHtml}
+            ${msg.imageData ? `
+              <div class="mt-2">
+                <img src="${msg.imageData}" alt="Sent photo" class="max-w-xs sm:max-w-sm max-h-72 rounded-xl border border-slate-800 object-cover cursor-pointer hover:opacity-95 transition" data-preview-img="${msg.imageData}" />
+              </div>
+            ` : ''}
+            ${msg.videoData ? `
+              <div class="mt-2">
+                <video src="${msg.videoData}" controls playsinline preload="metadata" class="max-w-xs sm:max-w-sm max-h-72 rounded-xl border border-slate-800 bg-black"></video>
+              </div>
+            ` : ''}
             ${msg.stickerData ? (() => {
               const st = msg.stickerData;
               if (st.imageData) {
@@ -3830,7 +4123,7 @@
               const fxCls = allowAnim ? (msg.effect === 'shake' ? 'fx-shake' : msg.effect === 'slam' ? 'fx-slam' : msg.effect === 'confetti' ? 'fx-pop' : '') : '';
               const spCls = msg.effect === 'spoiler' ? 'spoiler-blur bg-slate-800/70 px-1.5 py-0.5 rounded' : '';
               const spAttr = msg.effect === 'spoiler' ? `data-spoiler-msg="${msg.id}" title="Tap to reveal spoiler"` : '';
-              return `<p ${spAttr} class="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed mt-0.5 ${fxCls} ${spCls}">${formatMessageText(msg.text)}</p>`;
+              return `<p ${spAttr} class="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed mt-0.5 ${fxCls} ${spCls}">${formatMessageText(msg.text)}</p>${renderRichEmbedsHtml(msg.text)}`;
             })() : ''}
             ${(() => {
               const tKey = msg.id + ':' + state.targetLang;
@@ -3851,6 +4144,7 @@
               return '';
             })()}
             ${reactionsHtml}
+            ${isSeen ? '<div class="text-[10px] text-indigo-300 font-medium mt-0.5 flex items-center gap-1">✓ Seen</div>' : ''}
           </div>
           <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute -top-2.5 right-2 bg-slate-900 border border-slate-800 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5">
             <button type="button" data-quick-react="${msg.id}" data-emoji="👍" class="p-1 hover:bg-slate-800 rounded text-xs" title="Like">👍</button>
@@ -3859,6 +4153,14 @@
             <button type="button" data-reply-msg="${msg.id}" class="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded" title="Reply">
               <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
             </button>
+            <button type="button" data-forward-msg="${msg.id}" class="p-1 text-slate-400 hover:text-emerald-300 hover:bg-slate-800 rounded" title="Forward">
+              <i data-lucide="forward" class="w-3.5 h-3.5"></i>
+            </button>
+            ${canPin ? `
+              <button type="button" data-pin-msg="${msg.id}" class="p-1 text-slate-400 hover:text-amber-300 hover:bg-slate-800 rounded" title="Pin message">
+                <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
             ${isOwn ? `
               <button type="button" data-edit-msg="${msg.id}" class="p-1 text-slate-400 hover:text-indigo-300 hover:bg-slate-800 rounded" title="Edit">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -3914,6 +4216,22 @@
         let hadNewMessage = !isSameContext;
         const activeIds = new Set();
 
+        let lastOwnMsgId = null;
+        let peerReadTs = 0;
+        const myHandleForRead = state.currentUser ? state.currentUser.username : '';
+        if (state.activeRoomId.startsWith('dm_') && myHandleForRead) {
+          const parts = state.activeRoomId.slice(3).split('__');
+          const peerHandle = parts.find(p => p !== myHandleForRead) || parts[0];
+          peerReadTs = (state.roomReadBy[state.activeRoomId] || {})[peerHandle] || 0;
+          for (let i = filtered.length - 1; i >= 0; i--) {
+            if (filtered[i].authorHandle === myHandleForRead) {
+              lastOwnMsgId = filtered[i].id;
+              break;
+            }
+          }
+        }
+        const canPin = Boolean(state.currentUser && !state.isGuest && (state.activeRoomId.startsWith('dm_') || isOwnerUser(state.currentUser.username)));
+
         filtered.forEach((msg, idx) => {
           activeIds.add(msg.id);
           const prev = idx > 0 ? filtered[idx - 1] : null;
@@ -3927,7 +4245,8 @@
           const canDelete = isOwn || (state.currentUser && isOwnerUser(state.currentUser.username));
           const cachedProf = (state.currentUser && msg.authorHandle === state.currentUser.username) ? { ...(state.profiles[msg.authorHandle] || {}), ...state.currentUser } : state.profiles[msg.authorHandle];
           const isMutedRevealed = state.revealedMutedIds.has(msg.id);
-          const sig = getMessageSignature(msg, isGrouped, isOwn, canDelete, cachedProf, isMutedRevealed);
+          const isSeen = Boolean(lastOwnMsgId && msg.id === lastOwnMsgId && peerReadTs >= (msg.ts || 0));
+          const sig = getMessageSignature(msg, isGrouped, isOwn, canDelete, cachedProf, isMutedRevealed, isSeen, canPin);
 
           const existingEl = existingMap.get(msg.id);
           if (existingEl && existingEl.getAttribute('data-msg-sig') === sig) {
@@ -3942,7 +4261,7 @@
           if (!existingEl) hadNewMessage = true;
           animatedMsgIds.add(msg.id);
 
-          const newRow = buildMessageRowElement(msg, idx, filtered, isBrandNew);
+          const newRow = buildMessageRowElement(msg, idx, filtered, isBrandNew, isSeen);
           newRow.setAttribute('data-msg-sig', sig);
           if (existingEl) {
             existingEl.replaceWith(newRow);
@@ -4175,6 +4494,34 @@
           return;
         }
 
+        const fwdBtn = e.target.closest('[data-forward-msg]');
+        if (fwdBtn) {
+          openForwardModal(fwdBtn.getAttribute('data-forward-msg'));
+          return;
+        }
+
+        const pinBtn = e.target.closest('[data-pin-msg]');
+        if (pinBtn) {
+          const msgId = pinBtn.getAttribute('data-pin-msg');
+          const list = state.messages[state.activeRoomId] || [];
+          const m = list.find(x => x.id === msgId);
+          if (!m) return;
+          const pinObj = {
+            id: m.id,
+            authorName: m.authorName || m.authorHandle || 'User',
+            text: (m.text || (m.imageData ? '📷 Photo' : m.videoData ? '🎬 Video' : m.stickerData ? '✨ Sticker' : 'Message')).slice(0, 140),
+            ts: Date.now()
+          };
+          state.pinnedMessages[state.activeRoomId] = pinObj;
+          storageSet(STORAGE_KEYS.PINNED, state.pinnedMessages);
+          renderPinnedBanner();
+          if (fbDb) {
+            fbDb.collection('rooms').doc(state.activeRoomId).set({ pinnedMsg: pinObj }, { merge: true }).catch(() => {});
+          }
+          showToast('Message pinned!', 'success');
+          return;
+        }
+
         const delBtn = e.target.closest('[data-delete-msg]');
         if (delBtn) {
           const msgId = delBtn.getAttribute('data-delete-msg');
@@ -4209,6 +4556,39 @@
           renderMessages();
         }
       }
+
+      document.getElementById('pinned-msg-jump')?.addEventListener('click', () => {
+        const pin = state.pinnedMessages[state.activeRoomId];
+        if (!pin || !pin.id) return;
+        const el = messagesContainer.querySelector(`[data-msg-id="${CSS.escape(pin.id)}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-amber-400/80', 'bg-amber-500/10');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400/80', 'bg-amber-500/10'), 1400);
+        } else {
+          showToast('Pinned message is not in the current view.', 'info');
+        }
+      });
+
+      document.getElementById('unpin-msg-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        delete state.pinnedMessages[state.activeRoomId];
+        storageSet(STORAGE_KEYS.PINNED, state.pinnedMessages);
+        renderPinnedBanner();
+        if (fbDb) {
+          fbDb.collection('rooms').doc(state.activeRoomId).set({ pinnedMsg: null }, { merge: true }).catch(() => {});
+        }
+        showToast('Message unpinned', 'info');
+      });
+
+      document.addEventListener('click', (e) => {
+        const ytBox = e.target.closest('[data-play-yt]');
+        if (!ytBox) return;
+        const ytId = ytBox.getAttribute('data-play-yt');
+        if (!ytId) return;
+        ytBox.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1" title="YouTube video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        ytBox.removeAttribute('data-play-yt');
+      });
 
       document.getElementById('cancel-reply-btn').addEventListener('click', () => {
         state.replyTo = null;
@@ -4706,15 +5086,87 @@
         }
       });
 
-      // --- Send Picture to Chat ---
-      document.getElementById('chat-image-input').addEventListener('change', (e) => {
+      // --- Camera, Images & Videos Picker ---
+      const mediaPickerBtn = document.getElementById('media-picker-btn');
+      const mediaPickerPopover = document.getElementById('media-picker-popover');
+      const chatCameraInput = document.getElementById('chat-camera-input');
+      const chatImageInput = document.getElementById('chat-image-input');
+
+      if (mediaPickerBtn && mediaPickerPopover) {
+        mediaPickerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (typeof emojiPopover !== 'undefined' && emojiPopover) emojiPopover.classList.add('hidden');
+          if (typeof gamesPopover !== 'undefined' && gamesPopover) gamesPopover.classList.add('hidden');
+          mediaPickerPopover.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (!mediaPickerPopover.classList.contains('hidden') && !e.target.closest('#media-picker-popover') && !e.target.closest('#media-picker-btn')) {
+            mediaPickerPopover.classList.add('hidden');
+          }
+        });
+      }
+
+      document.getElementById('media-camera-btn')?.addEventListener('click', () => {
+        if (mediaPickerPopover) mediaPickerPopover.classList.add('hidden');
+        chatCameraInput?.click();
+      });
+      document.getElementById('media-gallery-btn')?.addEventListener('click', () => {
+        if (mediaPickerPopover) mediaPickerPopover.classList.add('hidden');
+        chatImageInput?.click();
+      });
+
+      async function sendMediaPayload(extra) {
+        if (!state.currentUser) return;
+        const payload = {
+          authorHandle: state.currentUser.username,
+          authorName: state.currentUser.displayName,
+          authorColor: state.currentUser.color,
+          authorAvatar: state.currentUser.avatarData || '',
+          text: '',
+          ts: Date.now(),
+          replyTo: state.replyTo ? { ...state.replyTo } : null,
+          reactions: {},
+          ...extra
+        };
+        if (fbDb) {
+          const docRef = await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add(payload);
+          publishRoomActivity(state.activeRoomId, docRef.id, payload);
+        } else {
+          if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
+          state.messages[state.activeRoomId].push({ id: 'msg_' + Date.now(), ...payload });
+          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+          renderMessages();
+        }
+        state.replyTo = null;
+        replyBanner.classList.add('hidden');
+      }
+
+      function handleChatMediaFile(e) {
         const file = e.target.files && e.target.files[0];
+        e.target.value = '';
         if (!file || !state.currentUser) return;
         if (isCurrentlyTimedOut()) {
           showToast('You are currently timed out.', 'error');
-          e.target.value = '';
           return;
         }
+        if (file.type && file.type.startsWith('video/')) {
+          if (file.size > 750 * 1024) {
+            showToast('Video clip is too large (max ~750 KB for chat). Try a shorter clip!', 'error');
+            return;
+          }
+          const vReader = new FileReader();
+          vReader.onload = async (ev) => {
+            try {
+              await sendMediaPayload({ videoData: ev.target.result });
+              showToast('Video sent!', 'success');
+            } catch (err) {
+              showToast('Could not send video.', 'error');
+            }
+          };
+          vReader.readAsDataURL(file);
+          return;
+        }
+
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
@@ -4731,284 +5183,329 @@
             canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const imageData = canvas.toDataURL('image/jpeg', 0.78);
-            if (fbDb) {
-              const imgPayload = {
-                authorHandle: state.currentUser.username,
-                authorName: state.currentUser.displayName,
-                authorColor: state.currentUser.color,
-                authorAvatar: state.currentUser.avatarData || '',
-                text: '',
-                imageData,
-                ts: Date.now(),
-                replyTo: state.replyTo ? { ...state.replyTo } : null,
-                reactions: {}
-              };
-              const docRef = await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add(imgPayload);
-              publishRoomActivity(state.activeRoomId, docRef.id, imgPayload);
-            } else {
-              if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
-              state.messages[state.activeRoomId].push({
-                id: 'msg_' + Date.now(),
-                authorHandle: state.currentUser.username,
-                authorName: state.currentUser.displayName,
-                authorColor: state.currentUser.color,
-                authorAvatar: state.currentUser.avatarData || '',
-                text: '',
-                imageData,
-                ts: Date.now(),
-                replyTo: state.replyTo ? { ...state.replyTo } : null,
-                reactions: {}
-              });
-              storageSet(STORAGE_KEYS.MESSAGES, state.messages);
-              renderMessages();
-            }
-            state.replyTo = null;
-            replyBanner.classList.add('hidden');
+            await sendMediaPayload({ imageData });
             showToast('Picture sent!', 'success');
           };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
-        e.target.value = '';
+      }
+
+      chatCameraInput?.addEventListener('change', handleChatMediaFile);
+      chatImageInput?.addEventListener('change', handleChatMediaFile);
+
+      // --- Forward Message to Other Chats ---
+      const forwardModal = document.getElementById('forward-modal');
+      const forwardRoomsList = document.getElementById('forward-rooms-list');
+      const forwardRoomSearch = document.getElementById('forward-room-search');
+      const forwardMsgPreview = document.getElementById('forward-msg-preview');
+      let pendingForwardMsg = null;
+      let pendingForwardPost = null;
+      const forwardedRoomsSent = new Set();
+
+      function renderForwardRooms() {
+        if (!forwardRoomsList) return;
+        const q = (forwardRoomSearch ? forwardRoomSearch.value : '').trim().toLowerCase();
+        const targets = [];
+
+        (state.channels || []).forEach(ch => {
+          targets.push({ id: ch.id, label: '#' + ch.name, sub: ch.desc || 'Channel', isDm: false });
+        });
+
+        const myUname = state.currentUser ? state.currentUser.username : '';
+        const dmSet = new Set([...(state.friends || []), ...(state.dmPeers || [])]);
+        dmSet.forEach(handle => {
+          if (!handle || handle === myUname) return;
+          const rid = [myUname, handle].sort().join('__');
+          const roomId = 'dm_' + rid;
+          const prof = state.profiles[handle] || {};
+          targets.push({ id: roomId, label: prof.displayName || handle, sub: '@' + handle, isDm: true });
+        });
+
+        const filtered = targets.filter(t =>
+          !q || t.label.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q)
+        );
+
+        forwardRoomsList.innerHTML = '';
+        if (filtered.length === 0) {
+          forwardRoomsList.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No matching chats found.</p>';
+          return;
+        }
+
+        filtered.forEach(t => {
+          const sent = forwardedRoomsSent.has(t.id);
+          const isCurrent = t.id === state.activeRoomId;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-white truncate">${escapeHtml(t.label)} ${isCurrent ? '<span class="text-[10px] text-slate-500">(current)</span>' : ''}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml(t.sub)}</p>
+            </div>
+            <button type="button" data-forward-to="${escapeHtml(t.id)}" ${sent ? 'disabled' : ''}
+              class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 ${sent ? 'bg-emerald-600/25 border border-emerald-500/40 text-emerald-300' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
+              ${sent ? '✓ Sent' : 'Send'}
+            </button>
+          `;
+          forwardRoomsList.appendChild(row);
+        });
+      }
+
+      function openForwardModal(msgId) {
+        if (state.isGuest || !state.currentUser) { showToast('Sign in to forward messages!', 'info'); return; }
+        const list = state.messages[state.activeRoomId] || [];
+        const msg = list.find(m => m.id === msgId);
+        if (!msg) return;
+        pendingForwardMsg = msg;
+        pendingForwardPost = null;
+        forwardedRoomsSent.clear();
+        if (forwardRoomSearch) forwardRoomSearch.value = '';
+        if (forwardMsgPreview) {
+          const preview = msg.text || (msg.imageData ? '📷 Photo' : msg.videoData ? '🎬 Video' : msg.stickerData ? '✨ Sticker' : msg.audioData ? '🎤 Voice message' : 'Message');
+          forwardMsgPreview.textContent = `${msg.authorName || 'User'}: ${preview}`;
+        }
+        renderForwardRooms();
+        forwardModal?.classList.remove('hidden');
+        safeCreateIcons(forwardModal);
+      }
+
+      function openSharePostModal(postId) {
+        if (state.isGuest || !state.currentUser) { showToast('Sign in to share posts!', 'info'); return; }
+        const post = (state.posts || []).find(p => p.id === postId);
+        if (!post) return;
+        pendingForwardPost = post;
+        pendingForwardMsg = null;
+        forwardedRoomsSent.clear();
+        if (forwardRoomSearch) forwardRoomSearch.value = '';
+        if (forwardMsgPreview) {
+          const preview = post.text || (post.imageData ? '📷 Photo Post' : 'Ghost Feed Post');
+          forwardMsgPreview.textContent = `Post by @${post.authorHandle || 'ghost'}: ${preview}`;
+        }
+        renderForwardRooms();
+        forwardModal?.classList.remove('hidden');
+        safeCreateIcons(forwardModal);
+      }
+
+      document.getElementById('close-forward-modal')?.addEventListener('click', () => {
+        forwardModal?.classList.add('hidden');
+        pendingForwardMsg = null;
+        pendingForwardPost = null;
+      });
+      forwardRoomSearch?.addEventListener('input', renderForwardRooms);
+
+      forwardRoomsList?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-forward-to]');
+        if (!btn || (!pendingForwardMsg && !pendingForwardPost) || !state.currentUser) return;
+        const targetRoomId = btn.getAttribute('data-forward-to');
+        if (!targetRoomId || forwardedRoomsSent.has(targetRoomId)) return;
+
+        let fwdPayload;
+        if (pendingForwardPost) {
+          const post = pendingForwardPost;
+          fwdPayload = {
+            authorHandle: state.currentUser.username,
+            authorName: state.currentUser.displayName,
+            authorColor: state.currentUser.color,
+            authorAvatar: state.currentUser.avatarData || '',
+            text: post.text || '',
+            ts: Date.now(),
+            replyTo: null,
+            reactions: {},
+            forwardedFrom: {
+              authorName: `Ghost Feed (@${post.authorHandle || 'ghost'})`,
+              roomId: 'posts'
+            }
+          };
+          if (post.imageData) fwdPayload.imageData = post.imageData;
+        } else {
+          const m = pendingForwardMsg;
+          fwdPayload = {
+            authorHandle: state.currentUser.username,
+            authorName: state.currentUser.displayName,
+            authorColor: state.currentUser.color,
+            authorAvatar: state.currentUser.avatarData || '',
+            text: m.text || '',
+            ts: Date.now(),
+            replyTo: null,
+            reactions: {},
+            forwardedFrom: {
+              authorName: m.authorName || m.authorHandle || 'Chat',
+              roomId: state.activeRoomId
+            }
+          };
+          if (m.imageData) fwdPayload.imageData = m.imageData;
+          if (m.videoData) fwdPayload.videoData = m.videoData;
+          if (m.stickerData) fwdPayload.stickerData = m.stickerData;
+          if (m.memeData) fwdPayload.memeData = m.memeData;
+          if (m.attachment) fwdPayload.attachment = m.attachment;
+          if (m.audioData) { fwdPayload.audioData = m.audioData; fwdPayload.audioDuration = m.audioDuration || 0; }
+        }
+
+        if (fbDb) {
+          const docRef = await fbDb.collection('rooms').doc(targetRoomId).collection('messages').add(fwdPayload);
+          publishRoomActivity(targetRoomId, docRef.id, fwdPayload);
+        } else {
+          if (!state.messages[targetRoomId]) state.messages[targetRoomId] = [];
+          state.messages[targetRoomId].push({ id: 'msg_' + Date.now(), ...fwdPayload });
+          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
+          if (targetRoomId === state.activeRoomId) renderMessages();
+        }
+        forwardedRoomsSent.add(targetRoomId);
+        renderForwardRooms();
+        showToast('Message forwarded!', 'success');
       });
 
-      // --- Auto-Tune Toggle & Presence Events ---
-      const autoTuneBtn = document.getElementById('autotune-toggle-btn');
+      // --- Voice Recording & Auto-Tune ---
+      const recordingBanner = document.getElementById('recording-banner');
+      const recordingTimerEl = document.getElementById('recording-timer');
+      const autotuneToggleBtn = document.getElementById('autotune-toggle-btn');
+      const autotuneActiveTag = document.getElementById('autotune-active-tag');
+      let mediaRecorder = null;
+      let recordChunks = [];
+      let recordStartTs = 0;
+      let recordTimerInterval = null;
+      let recordStream = null;
+      let shouldSendRecording = false;
+
       function updateAutoTuneUI() {
-        autoTuneBtn.className = state.autoTuneEnabled
-          ? 'px-2 py-2 rounded-xl text-[11px] font-semibold border border-indigo-500/60 bg-indigo-600/30 text-indigo-200 transition shrink-0'
+        if (!autotuneToggleBtn) return;
+        autotuneToggleBtn.className = state.autoTuneEnabled
+          ? 'px-2 py-2 rounded-xl text-[11px] font-semibold border border-indigo-500/60 bg-indigo-600/25 text-indigo-200 transition shrink-0'
           : 'px-2 py-2 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-indigo-300 transition shrink-0';
+        if (autotuneActiveTag) autotuneActiveTag.classList.toggle('hidden', !state.autoTuneEnabled);
       }
       updateAutoTuneUI();
-      autoTuneBtn.addEventListener('click', () => {
+
+      autotuneToggleBtn?.addEventListener('click', () => {
         state.autoTuneEnabled = !state.autoTuneEnabled;
         storageSet('pulsechat_autotune_v1', state.autoTuneEnabled);
         updateAutoTuneUI();
-        showToast(state.autoTuneEnabled ? 'Auto-Tune ON for next voice message' : 'Auto-Tune OFF', 'info');
+        showToast(state.autoTuneEnabled ? 'Auto-Tune ON for voice messages' : 'Auto-Tune OFF', 'info');
       });
 
-      document.addEventListener('visibilitychange', () => {
-        updatePresence(!document.hidden);
-      });
-      window.addEventListener('pagehide', () => updatePresence(false));
-
-      // --- Voice Message Recording ---
-      const micBtn = document.getElementById('mic-btn');
-      const recordingBanner = document.getElementById('recording-banner');
-      const recordingTimerEl = document.getElementById('recording-timer');
-      const cancelRecordBtn = document.getElementById('cancel-record-btn');
-      const sendRecordBtn = document.getElementById('send-record-btn');
-
-      let mediaRecorder = null;
-      let audioChunks = [];
-      let recordInterval = null;
-      let recordSeconds = 0;
-      let shouldSendRecording = false;
-
-      function stopRecordTimer() {
-        if (recordInterval) {
-          clearInterval(recordInterval);
-          recordInterval = null;
+      function stopRecordingCleanup() {
+        if (recordTimerInterval) { clearInterval(recordTimerInterval); recordTimerInterval = null; }
+        if (recordStream) {
+          recordStream.getTracks().forEach(t => t.stop());
+          recordStream = null;
         }
-        recordingBanner.classList.add('hidden');
+        recordingBanner?.classList.add('hidden');
       }
 
-      async function sendVoiceMessage(audioDataUrl, durationSec, autoTuned) {
-        if (!state.currentUser) return;
-        if (isCurrentlyTimedOut()) {
-          showToast('You are currently timed out.', 'error');
-          return;
-        }
-        const label = `Voice message (${durationSec}s)`;
-        if (fbDb) {
-          const voicePayload = {
-            authorHandle: state.currentUser.username,
-            authorName: state.currentUser.displayName,
-            authorColor: state.currentUser.color,
-            authorAvatar: state.currentUser.avatarData || "",
-            text: '',
-            audioData: audioDataUrl,
-            autoTuned: Boolean(autoTuned),
-            ts: Date.now(),
-            replyTo: state.replyTo ? { ...state.replyTo } : null,
-            reactions: {}
-          };
-          const docRef = await fbDb.collection('rooms').doc(state.activeRoomId).collection('messages').add(voicePayload);
-          publishRoomActivity(state.activeRoomId, docRef.id, voicePayload);
-        } else {
-          if (!state.messages[state.activeRoomId]) state.messages[state.activeRoomId] = [];
-          state.messages[state.activeRoomId].push({
-            id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            authorHandle: state.currentUser.username,
-            authorName: state.currentUser.displayName,
-            authorColor: state.currentUser.color,
-            authorAvatar: state.currentUser.avatarData || "",
-            text: '',
-            audioData: audioDataUrl,
-            autoTuned: Boolean(autoTuned),
-            ts: Date.now(),
-            replyTo: state.replyTo ? { ...state.replyTo } : null,
-            reactions: {}
-          });
-          storageSet(STORAGE_KEYS.MESSAGES, state.messages);
-          renderMessages();
-        }
-        state.replyTo = null;
-        replyBanner.classList.add('hidden');
-        showToast('Sent ' + label, 'success');
-      }
-
-      micBtn.addEventListener('click', async () => {
-        if (!state.currentUser) return;
+      document.getElementById('mic-btn')?.addEventListener('click', async () => {
+        if (state.isGuest || !state.currentUser) { showToast('Sign in to send voice messages!', 'info'); return; }
+        if (isCurrentlyTimedOut()) { showToast('You are currently timed out.', 'error'); return; }
         if (mediaRecorder && mediaRecorder.state === 'recording') {
           shouldSendRecording = true;
           mediaRecorder.stop();
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Voice recording is not supported in this browser.', 'error');
+          showToast('Microphone not supported in this browser.', 'error');
           return;
         }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
+          recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordChunks = [];
           shouldSendRecording = false;
-          recordSeconds = 0;
-          recordingTimerEl.textContent = '0:00';
-          recordingBanner.classList.remove('hidden');
-
-          let recordStream = stream;
-          let atCtx = null;
-          document.getElementById('autotune-active-tag').classList.toggle('hidden', !state.autoTuneEnabled);
-          if (state.autoTuneEnabled) {
-            try {
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              atCtx = new AudioCtx();
-              const src = atCtx.createMediaStreamSource(stream);
-              const filter = atCtx.createBiquadFilter();
-              filter.type = 'bandpass';
-              filter.frequency.value = 1100;
-              filter.Q.value = 0.7;
-
-              const shaper = atCtx.createWaveShaper();
-              const curve = new Float32Array(256);
-              for (let i = 0; i < 256; i++) {
-                const x = (i * 2) / 256 - 1;
-                curve[i] = Math.tanh(x * 3.5);
-              }
-              shaper.curve = curve;
-
-              const delay = atCtx.createDelay();
-              delay.delayTime.value = 0.018;
-              const lfo = atCtx.createOscillator();
-              const lfoGain = atCtx.createGain();
-              lfo.frequency.value = 6.5;
-              lfoGain.gain.value = 0.004;
-              lfo.connect(lfoGain);
-              lfoGain.connect(delay.delayTime);
-              lfo.start();
-
-              const comp = atCtx.createDynamicsCompressor();
-              const dest = atCtx.createMediaStreamDestination();
-
-              src.connect(filter);
-              filter.connect(shaper);
-              shaper.connect(delay);
-              shaper.connect(comp);
-              delay.connect(comp);
-              comp.connect(dest);
-              recordStream = dest.stream;
-            } catch (e) {}
-          }
-
-          const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
-          mediaRecorder = mimeType ? new MediaRecorder(recordStream, { mimeType }) : new MediaRecorder(recordStream);
-
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-          };
-
+          mediaRecorder = new MediaRecorder(recordStream);
+          mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordChunks.push(ev.data); };
           mediaRecorder.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
-            if (atCtx) { try { atCtx.close(); } catch (e) {} }
-            stopRecordTimer();
-            if (!shouldSendRecording || audioChunks.length === 0) return;
-            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const sendIt = shouldSendRecording;
+            const duration = Math.max(1, Math.round((Date.now() - recordStartTs) / 1000));
+            stopRecordingCleanup();
+            if (!sendIt || recordChunks.length === 0) return;
+            const blob = new Blob(recordChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
             const reader = new FileReader();
-            reader.onloadend = () => {
-              if (typeof reader.result === 'string') {
-                sendVoiceMessage(reader.result, Math.max(1, recordSeconds), state.autoTuneEnabled);
-              }
+            reader.onload = async (ev) => {
+              await sendMediaPayload({
+                audioData: ev.target.result,
+                audioDuration: duration,
+                autoTuned: Boolean(state.autoTuneEnabled)
+              });
+              showToast('Voice message sent!', 'success');
             };
             reader.readAsDataURL(blob);
           };
-
+          recordStartTs = Date.now();
+          if (recordingTimerEl) recordingTimerEl.textContent = '0:00';
+          recordingBanner?.classList.remove('hidden');
           mediaRecorder.start();
-          recordInterval = setInterval(() => {
-            recordSeconds++;
-            const mins = Math.floor(recordSeconds / 60);
-            const secs = String(recordSeconds % 60).padStart(2, '0');
-            recordingTimerEl.textContent = `${mins}:${secs}`;
-            if (recordSeconds >= 45) {
+          recordTimerInterval = setInterval(() => {
+            const secs = Math.floor((Date.now() - recordStartTs) / 1000);
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            if (recordingTimerEl) recordingTimerEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if (secs >= 60 && mediaRecorder && mediaRecorder.state === 'recording') {
               shouldSendRecording = true;
               mediaRecorder.stop();
             }
-          }, 1000);
+          }, 250);
         } catch (err) {
-          stopRecordTimer();
-          showToast('Microphone permission denied or unavailable.', 'error');
+          stopRecordingCleanup();
+          showToast('Microphone permission denied.', 'error');
         }
       });
 
-      cancelRecordBtn.addEventListener('click', () => {
+      document.getElementById('cancel-record-btn')?.addEventListener('click', () => {
         shouldSendRecording = false;
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-        } else {
-          stopRecordTimer();
-        }
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        else stopRecordingCleanup();
       });
 
-      sendRecordBtn.addEventListener('click', () => {
+      document.getElementById('send-record-btn')?.addEventListener('click', () => {
         shouldSendRecording = true;
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-        }
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
       });
 
       // --- WeChat-Style Message Translation ---
       const translateLangSelect = document.getElementById('translate-lang-select');
       const autoTranslateBtn = document.getElementById('auto-translate-btn');
 
-      translateLangSelect.value = state.targetLang;
+      let renderMessagesRaf = null;
+      function scheduleRenderMessages() {
+        if (renderMessagesRaf) return;
+        renderMessagesRaf = requestAnimationFrame(() => {
+          renderMessagesRaf = null;
+          renderMessages();
+        });
+      }
+
+      if (translateLangSelect) {
+        translateLangSelect.value = state.targetLang;
+        translateLangSelect.addEventListener('change', (e) => {
+          state.targetLang = e.target.value;
+          storageSet('pulsechat_lang_v1', state.targetLang);
+          scheduleRenderMessages();
+          showToast('Translate language: ' + (LANG_NAMES[state.targetLang] || state.targetLang), 'info');
+        });
+      }
+
       function updateAutoTranslateUI() {
+        if (!autoTranslateBtn) return;
         autoTranslateBtn.className = state.autoTranslate
-          ? 'px-2 py-1.5 rounded-lg border border-indigo-500/60 bg-indigo-600/25 text-indigo-200 text-xs font-medium transition flex items-center gap-1'
-          : 'px-2 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white text-xs font-medium transition flex items-center gap-1';
+          ? 'px-2 py-1.5 rounded-lg border border-indigo-500/60 bg-indigo-600/25 text-indigo-200 text-[11px] font-semibold transition flex items-center gap-1 shrink-0'
+          : 'px-2 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white text-[11px] font-semibold transition flex items-center gap-1 shrink-0';
+        autoTranslateBtn.innerHTML = state.autoTranslate ? '<span>Auto ✓</span>' : '<span>Auto</span>';
         autoTranslateBtn.title = state.autoTranslate ? 'Auto-translate is ON' : 'Auto-translate is OFF';
       }
       updateAutoTranslateUI();
 
-      translateLangSelect.addEventListener('change', (e) => {
-        state.targetLang = e.target.value;
-        storageSet('pulsechat_lang_v1', state.targetLang);
-        renderMessages();
-        showToast('Translate language: ' + (LANG_NAMES[state.targetLang] || state.targetLang), 'info');
-      });
-
-      autoTranslateBtn.addEventListener('click', () => {
+      autoTranslateBtn?.addEventListener('click', async () => {
         state.autoTranslate = !state.autoTranslate;
         storageSet('pulsechat_autotrans_v1', state.autoTranslate);
         updateAutoTranslateUI();
         showToast(state.autoTranslate ? 'Auto-translate enabled' : 'Auto-translate disabled', 'info');
         if (state.autoTranslate) {
           const list = state.messages[state.activeRoomId] || [];
-          list.slice(-8).forEach(m => {
-            if (m.text && state.currentUser && m.authorHandle !== state.currentUser.username) {
-              const tKey = m.id + ':' + state.targetLang;
-              if (!state.translations[tKey]) translateMessage(m.id);
-            }
-          });
+          const toTranslate = list.slice(-8).filter(m =>
+            m.text && (!state.currentUser || m.authorHandle !== state.currentUser.username) &&
+            !state.translations[m.id + ':' + state.targetLang]
+          );
+          for (const m of toTranslate) {
+            if (!state.autoTranslate) break;
+            await translateMessage(m.id);
+          }
         }
       });
 
@@ -5022,7 +5519,7 @@
         if (state.translations[tKey] || state.translatingIds[tKey]) return;
 
         state.translatingIds[tKey] = true;
-        renderMessages();
+        scheduleRenderMessages();
 
         try {
           const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(msg.text)}&langpair=autodetect|${encodeURIComponent(target)}`;
@@ -5036,7 +5533,7 @@
           showToast('Could not translate right now. Try again in a moment.', 'error');
         } finally {
           delete state.translatingIds[tKey];
-          renderMessages();
+          scheduleRenderMessages();
         }
       }
 
@@ -5055,42 +5552,36 @@
         const dname = document.getElementById('my-profile-displayname').value.trim() || state.currentUser.displayName || uname;
         const selected = state.pendingNameEffect || 'none';
         if (preview) preview.innerHTML = renderStyledNameInner(dname, selected);
+
         grid.innerHTML = '';
         NAME_EFFECTS.forEach(eff => {
-          const unlocked = isNameEffectUnlocked(eff.id, uname, xpVal);
+          const unlocked = isEffectUnlocked(eff, uname, xpVal);
+          const isTallFx = eff.id === 'unbeatable' || eff.id === 'global_1';
           const active = selected === eff.id;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.disabled = !unlocked;
-          const isTallFx = eff.id === 'unbeatable' || eff.id === 'global_1';
-          btn.className = `px-2.5 ${isTallFx ? 'pt-4 pb-2' : 'py-2'} rounded-xl border text-left transition flex flex-col gap-0.5 overflow-visible ${
+          btn.className = `px-2.5 ${isTallFx ? 'pt-6 pb-2' : 'py-2'} rounded-xl border text-left transition flex flex-col gap-0.5 overflow-visible ${
             active
-              ? 'border-indigo-400 bg-indigo-600/20 ring-1 ring-indigo-400'
+              ? 'border-indigo-400 bg-indigo-950/50 ring-1 ring-indigo-400'
               : unlocked
-                ? 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
-                : 'border-slate-800/60 bg-slate-900/30 opacity-60 cursor-not-allowed'
+              ? 'border-slate-800 bg-slate-900 hover:border-slate-700'
+              : 'border-slate-800/60 bg-slate-950/60 opacity-55 cursor-not-allowed'
           }`;
-          const lockLabel = unlocked
-            ? (active ? 'Equipped' : 'Unlocked')
-            : (eff.reqType === 'owner' ? '🔒 Owner Only' : eff.reqType === 'top1' ? '🔒 #1 Highest Level' : `🔒 Lv.${eff.reqLevel}`);
+          const reqLabel = eff.reqType === 'owner'
+            ? '👑 Owner'
+            : eff.reqType === 'top1'
+            ? '#1 Top XP'
+            : eff.reqLevel > 1
+            ? `Lv. ${eff.reqLevel}`
+            : 'Free';
           btn.innerHTML = `
             <span class="text-[11px] font-semibold overflow-visible inline-block w-full">${renderStyledNameInner(eff.name, eff.id)}</span>
-            <span class="text-[10px] ${unlocked ? (active ? 'text-indigo-300' : 'text-emerald-400') : 'text-slate-500'}">${lockLabel}</span>
+            <span class="text-[10px] ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? '✓ Unlocked' : '🔒 ' + reqLabel}</span>
           `;
           if (unlocked) {
             btn.addEventListener('click', () => {
               state.pendingNameEffect = eff.id;
-              if (state.currentUser) {
-                const uname = state.currentUser.username;
-                state.currentUser.nameEffect = eff.id;
-                state.profiles[uname] = { ...(state.profiles[uname] || { username: uname }), nameEffect: eff.id };
-                storageSet('pulsechat_profiles_v1', state.profiles);
-                if (fbDb) {
-                  fbDb.collection('users').doc(uname).set({ nameEffect: eff.id }, { merge: true }).catch(() => {});
-                }
-                renderUserFooter();
-                renderMessages();
-              }
               renderMyNameEffectPicker();
             });
           }
@@ -5098,203 +5589,134 @@
         });
       }
 
-      function renderLevelRoadmap(currentLv) {
-        const list = document.getElementById('level-roadmap-list');
-        if (!list) return;
-        list.innerHTML = '';
-        LEVEL_TITLES.forEach((t, idx) => {
-          const lvNum = idx + 1;
-          const reached = currentLv >= lvNum;
-          const perk = LEVEL_PERKS[lvNum];
-          const row = document.createElement('div');
-          row.className = `flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${reached ? 'bg-indigo-600/15 text-slate-200' : 'text-slate-500'}`;
-          row.innerHTML = `
-            <span class="truncate"><strong class="${reached ? 'text-indigo-300' : 'text-slate-400'}">Lv.${lvNum}</strong> ${escapeHtml(t)}${perk ? ` • <span class="text-amber-300/90">${escapeHtml(perk)}</span>` : ''}</span>
-            <span class="shrink-0 text-[10px]">${reached ? '✓' : xpForLevel(lvNum) + ' XP'}</span>
-          `;
-          list.appendChild(row);
-        });
-      }
-
-      const toggleRoadmapBtn = document.getElementById('toggle-roadmap-btn');
-      if (toggleRoadmapBtn) {
-        toggleRoadmapBtn.addEventListener('click', () => {
-          const list = document.getElementById('level-roadmap-list');
-          if (!list) return;
-          const hidden = list.classList.toggle('hidden');
-          toggleRoadmapBtn.textContent = hidden ? 'View Lv.1–30 Roadmap' : 'Hide Roadmap';
-        });
-      }
-
       function renderMyProfileColorPicker() {
-        const container = document.getElementById('my-profile-color-picker');
+        const picker = document.getElementById('my-profile-color-picker');
         const wheel = document.getElementById('my-profile-color-wheel');
-        const currentColor = (state.pendingProfileColor || (state.currentUser && state.currentUser.color) || '#4f46e5').toLowerCase();
-        if (wheel) wheel.value = /^#[0-9a-f]{6}$/i.test(currentColor) ? currentColor : '#4f46e5';
-        if (!container) return;
-        container.innerHTML = '';
+        if (!picker) return;
+        const sel = state.pendingProfileColor || (state.currentUser && state.currentUser.color) || '#4f46e5';
+        if (wheel) wheel.value = /^#[0-9a-fA-F]{6}$/.test(sel) ? sel : '#4f46e5';
+        picker.innerHTML = '';
         AVATAR_COLORS.forEach(c => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const active = currentColor === c.toLowerCase();
-          btn.className = `w-6 h-6 rounded-full transition-transform ${active ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-950 scale-110' : 'opacity-80 hover:opacity-100'}`;
-          btn.style.backgroundColor = c;
-          btn.setAttribute('aria-label', 'Profile color ' + c);
-          btn.addEventListener('click', () => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const active = sel.toLowerCase() === c.toLowerCase();
+          b.className = `w-6 h-6 rounded-full border-2 transition ${active ? 'border-white scale-110' : 'border-slate-800 opacity-80 hover:opacity-100'}`;
+          b.style.backgroundColor = c;
+          b.addEventListener('click', () => {
             state.pendingProfileColor = c;
+            const avPreview = document.getElementById('my-profile-avatar-preview');
+            if (avPreview) avPreview.style.backgroundColor = c;
             renderMyProfileColorPicker();
-            updateMyProfilePreview();
           });
-          container.appendChild(btn);
+          picker.appendChild(b);
         });
       }
 
-      const myProfileColorWheel = document.getElementById('my-profile-color-wheel');
-      if (myProfileColorWheel) {
-        myProfileColorWheel.addEventListener('input', (e) => {
-          state.pendingProfileColor = e.target.value;
-          renderMyProfileColorPicker();
-          updateMyProfilePreview();
-        });
-      }
-      const myProfileDisplayInput = document.getElementById('my-profile-displayname');
-      if (myProfileDisplayInput) {
-        myProfileDisplayInput.addEventListener('input', () => updateMyProfilePreview());
-      }
+      document.getElementById('my-profile-color-wheel')?.addEventListener('input', (e) => {
+        state.pendingProfileColor = e.target.value;
+        const avPreview = document.getElementById('my-profile-avatar-preview');
+        if (avPreview) avPreview.style.backgroundColor = e.target.value;
+      });
+      document.getElementById('my-profile-displayname')?.addEventListener('input', renderMyNameEffectPicker);
 
-      function renderAccountSecurityUI() {
-        const emailStatus = document.getElementById('security-email-status');
-        const emailInput = document.getElementById('security-email-input');
-        const googleStatus = document.getElementById('security-google-status');
-        const googleBtn = document.getElementById('security-link-google-btn');
-        const emailMsg = document.getElementById('security-email-msg');
-        const googleMsg = document.getElementById('security-google-msg');
-        if (emailMsg) emailMsg.classList.add('hidden');
-        if (googleMsg) googleMsg.classList.add('hidden');
-
-        const fbUser = fbAuth && fbAuth.currentUser;
-        const providers = fbUser && Array.isArray(fbUser.providerData) ? fbUser.providerData : [];
-        const googleProv = providers.find(p => p && p.providerId === 'google.com');
-        const hasPasswordProv = providers.some(p => p && p.providerId === 'password');
-
-        const u = state.currentUser || {};
-        const linkedEmail = (fbUser && fbUser.email && !fbUser.email.endsWith('@pulsechat.local'))
-          ? fbUser.email
-          : (u.recoveryEmail || (googleProv && googleProv.email) || '');
-
-        if (emailStatus) {
-          emailStatus.textContent = linkedEmail || 'Not added';
-          emailStatus.className = `text-[11px] truncate max-w-[180px] ${linkedEmail ? 'text-emerald-300' : 'text-slate-400'}`;
-        }
-        if (emailInput) emailInput.value = linkedEmail;
-
-        const isGoogleConnected = Boolean(googleProv || u.googleLinked || u.isGoogle);
-        const gEmail = (googleProv && googleProv.email) || u.googleEmail || '';
-        if (googleStatus) {
-          googleStatus.textContent = isGoogleConnected ? (gEmail ? `Connected (${gEmail})` : 'Connected') : 'Not connected';
-          googleStatus.className = `text-[11px] ${isGoogleConnected ? 'text-emerald-300' : 'text-slate-400'}`;
-        }
-        if (googleBtn) {
-          googleBtn.disabled = isGoogleConnected;
-          googleBtn.className = isGoogleConnected
-            ? 'px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-default'
-            : 'px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition';
-          googleBtn.innerHTML = isGoogleConnected
-            ? '<span>✓ Connected</span>'
-            : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.05 21.17 7.22 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02A7.18 7.18 0 0 1 4.65 12c0-.7.13-1.38.38-2.02V6.84H1.03A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.03 5.16l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.22 0 3.05 2.83 1.03 6.84l4 3.14c.98-2.94 3.73-5.23 6.97-5.23Z"/></svg><span>Connect</span>`;
-        }
-
-        const googleOnly = Boolean(isGoogleConnected && !hasPasswordProv && u.isGoogle);
-        document.getElementById('pw-google-note').classList.toggle('hidden', !googleOnly);
-        document.getElementById('change-pw-form').classList.toggle('hidden', googleOnly);
-      }
-
-      function updateMyProfilePreview() {
+      function updateMyAvatarPreview() {
         const img = document.getElementById('my-profile-img-preview');
         const initials = document.getElementById('my-profile-initials-preview');
-        const box = document.getElementById('my-profile-avatar-preview');
-        const nameVal = document.getElementById('my-profile-displayname').value.trim() || (state.currentUser ? state.currentUser.displayName : 'U');
-        box.style.backgroundColor = state.pendingProfileColor || (state.currentUser && state.currentUser.color) || '#4f46e5';
+        const avPreview = document.getElementById('my-profile-avatar-preview');
+        if (!state.currentUser || !img || !initials) return;
+        if (avPreview) avPreview.style.backgroundColor = state.pendingProfileColor || state.currentUser.color || '#4f46e5';
         if (state.pendingAvatarData) {
           img.src = state.pendingAvatarData;
           img.classList.remove('hidden');
           initials.classList.add('hidden');
-          removeAvatarBtn.classList.remove('hidden');
+          removeAvatarBtn?.classList.remove('hidden');
         } else {
           img.classList.add('hidden');
           initials.classList.remove('hidden');
-          initials.textContent = getInitials(nameVal);
-          removeAvatarBtn.classList.add('hidden');
+          initials.textContent = getInitials(state.currentUser.displayName || state.currentUser.username);
+          removeAvatarBtn?.classList.add('hidden');
         }
       }
 
-      document.getElementById('open-my-profile-btn').addEventListener('click', () => {
-        if (!state.currentUser) { openRulesModal(); return; }
-        document.getElementById('my-profile-displayname').value = state.currentUser.displayName || '';
-        document.getElementById('my-profile-pronouns').value = state.currentUser.pronouns || '';
-        document.getElementById('my-profile-country').value = state.currentUser.country || '';
-        document.getElementById('my-profile-vibe').value = state.currentUser.vibe || '';
-        document.getElementById('my-profile-into').value = state.currentUser.into || '';
-        document.getElementById('my-profile-bio').value = state.currentUser.bio || '';
-        document.getElementById('my-profile-ama-toggle').checked = state.currentUser.amaEnabled !== false;
-        renderAmaInbox();
-        const lv = getLevelInfo(state.currentUser.xp, state.currentUser.username);
-        document.getElementById('my-level-label').textContent = `Lv. ${lv.level} • ${lv.title}`;
-        document.getElementById('my-xp-label').textContent = `${lv.xp} / ${lv.nextXp} XP`;
-        document.getElementById('my-xp-bar').style.width = lv.pct + '%';
-        const nextUnlockLv = Object.keys(LEVEL_PERKS).map(Number).sort((a, b) => a - b).find(k => k > lv.level);
-        const perkHintEl = document.getElementById('my-perk-hint');
-        if (perkHintEl) {
-          if (nextUnlockLv) {
-            const needXp = Math.max(0, xpForLevel(nextUnlockLv) - lv.xp);
-            perkHintEl.textContent = `Next unlock at Lv.${nextUnlockLv} (${needXp} XP left): ${LEVEL_PERKS[nextUnlockLv]}`;
-          } else {
-            perkHintEl.textContent = `All standard level perks unlocked!`;
-          }
-        }
-        state.pendingNameEffect = state.currentUser.nameEffect || getEffectiveNameEffect(state.currentUser.username, state.currentUser);
-        renderMyNameEffectPicker();
-        renderLevelRoadmap(lv.level);
-        state.pendingAvatarData = state.currentUser.avatarData || '';
-        state.pendingProfileColor = state.currentUser.color || '#4f46e5';
+      function openMyProfileModal() {
+        if (state.isGuest || !state.currentUser) { showToast('Sign in to customize your profile!', 'info'); return; }
+        const u = state.currentUser;
+        const prof = state.profiles[u.username] || {};
+        state.pendingAvatarData = u.avatarData || prof.avatarData || '';
+        state.pendingProfileColor = u.color || prof.color || '#4f46e5';
+        state.pendingNameEffect = getEffectiveNameEffect(u.username, { ...prof, ...u });
+        document.getElementById('my-profile-displayname').value = u.displayName || prof.displayName || u.username;
+        document.getElementById('my-profile-pronouns').value = u.pronouns || prof.pronouns || '';
+        document.getElementById('my-profile-country').value = u.country || prof.country || '';
+        document.getElementById('my-profile-vibe').value = u.vibe || prof.vibe || '';
+        document.getElementById('my-profile-into').value = u.into || prof.into || '';
+        document.getElementById('my-profile-bio').value = u.bio || prof.bio || '';
+        document.getElementById('my-profile-ama-toggle').checked = u.amaEnabled !== false;
+
+        const lv = getLevelInfo(u.xp || prof.xp || 0, u.username);
+        const lvLabel = document.getElementById('my-level-label');
+        const xpLabel = document.getElementById('my-xp-label');
+        const xpBar = document.getElementById('my-xp-bar');
+        const perkHint = document.getElementById('my-perk-hint');
+        if (lvLabel) lvLabel.textContent = `Lv. ${lv.level} • ${lv.title}`;
+        if (xpLabel) xpLabel.textContent = `${lv.xp} XP`;
+        if (xpBar) xpBar.style.width = `${lv.pct}%`;
+        if (perkHint) perkHint.textContent = lv.nextNeed > 0 ? `${lv.nextNeed} XP to Lv. ${lv.level + 1}` : 'Max Level Reached!';
+
+        updateMyAvatarPreview();
         renderMyProfileColorPicker();
-        renderAccountSecurityUI();
-        document.getElementById('change-pw-error').classList.add('hidden');
-        document.getElementById('change-pw-form').reset();
-        updateMyProfilePreview();
+        renderMyNameEffectPicker();
         myProfileModal.classList.remove('hidden');
-      });
+        safeCreateIcons(myProfileModal);
+      }
 
       function closeMyProfileModal() {
-        myProfileModal.classList.add('hidden');
+        myProfileModal?.classList.add('hidden');
       }
-      document.getElementById('close-my-profile-modal').addEventListener('click', closeMyProfileModal);
-      document.getElementById('cancel-my-profile-btn').addEventListener('click', closeMyProfileModal);
 
-      removeAvatarBtn.addEventListener('click', () => {
-        state.pendingAvatarData = '';
-        profileAvatarInput.value = '';
-        updateMyProfilePreview();
+      document.getElementById('open-my-profile-btn')?.addEventListener('click', openMyProfileModal);
+      document.getElementById('close-my-profile-modal')?.addEventListener('click', closeMyProfileModal);
+      document.getElementById('cancel-my-profile-btn')?.addEventListener('click', closeMyProfileModal);
+      document.getElementById('toggle-roadmap-btn')?.addEventListener('click', () => {
+        const box = document.getElementById('level-roadmap-list');
+        if (!box) return;
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden') && !box.innerHTML) {
+          box.innerHTML = Array.from({ length: 30 }, (_, i) => {
+            const lv = i + 1;
+            const need = xpForLevel(lv);
+            const fx = NAME_EFFECTS.find(e => e.reqType === 'level' && e.reqLevel === lv);
+            return `<div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900/70">
+              <span class="text-slate-300 font-medium">Lv. ${lv}${fx ? ' · Unlocks ' + escapeHtml(fx.name) : ''}</span>
+              <span class="text-slate-500">${need} XP</span>
+            </div>`;
+          }).join('');
+        }
       });
 
-      profileAvatarInput.addEventListener('change', (e) => {
+      removeAvatarBtn?.addEventListener('click', () => {
+        state.pendingAvatarData = '';
+        updateMyAvatarPreview();
+      });
+
+      profileAvatarInput?.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
+        e.target.value = '';
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const size = 160;
+            const size = 256;
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
-            const ctx = canvas.getContext('2d');
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            state.pendingAvatarData = canvas.toDataURL('image/jpeg', 0.8);
-            updateMyProfilePreview();
+            canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            state.pendingAvatarData = canvas.toDataURL('image/jpeg', 0.82);
+            updateMyAvatarPreview();
           };
           img.src = ev.target.result;
         };
@@ -5429,6 +5851,16 @@
         document.getElementById('mute-user-btn').textContent = state.mutedUsers.includes(handle) ? 'Unmute' : 'Mute';
         document.getElementById('block-user-btn').textContent = state.blockedUsers.includes(handle) ? 'Unblock' : 'Block';
 
+        const lastSeenEl = document.getElementById('view-profile-last-seen');
+        if (lastSeenEl) {
+          if (isUserOnline(prof)) {
+            lastSeenEl.innerHTML = '<span class="text-emerald-300 font-semibold">🟢 Online now</span>';
+          } else if (prof.lastSeen) {
+            lastSeenEl.textContent = '⚪ ' + timeAgo(prof.lastSeen) + ' ago';
+          } else {
+            lastSeenEl.textContent = '⚪ Offline';
+          }
+        }
         document.getElementById('view-profile-bio').textContent = prof.bio || 'No description yet.';
         document.getElementById('view-profile-since').textContent = prof.joinedAt
           ? new Date(prof.joinedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -6645,6 +7077,10 @@
         document.getElementById('setting-compact-toggle').checked = Boolean(state.userSettings.compact);
         document.getElementById('setting-timestamps-toggle').checked = Boolean(state.userSettings.timestamps);
         document.getElementById('setting-enter-toggle').checked = Boolean(state.userSettings.enterToSend);
+        const phoneLangToggle = document.getElementById('setting-phone-lang-toggle');
+        if (phoneLangToggle) phoneLangToggle.checked = Boolean(state.userSettings.translateUiToPhone);
+        const phoneBadge = document.getElementById('phone-lang-detected-badge');
+        if (phoneBadge) phoneBadge.textContent = getDetectedPhoneLang().toUpperCase();
         renderSafetySettingsList();
         const wallBox = document.getElementById('settings-room-wallpaper-box');
         const wallScope = document.getElementById('settings-wallpaper-scope-label');
@@ -6695,6 +7131,195 @@
         state.userSettings.enterToSend = e.target.checked;
         saveUserSettings(true);
       });
+
+      // --- Website UI Translation to Phone Language (excluding messages & posts) ---
+      const uiOrigTextMap = new WeakMap();
+      let uiTransObserver = null;
+      let uiTransRaf = null;
+      let uiTransBusy = false;
+
+      function getDetectedPhoneLang() {
+        const raw = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').trim();
+        if (!raw) return 'en';
+        const lower = raw.toLowerCase();
+        if (lower.startsWith('zh-tw') || lower.startsWith('zh-hk')) return 'zh-TW';
+        if (lower.startsWith('zh')) return 'zh-CN';
+        return lower.split('-')[0] || 'en';
+      }
+
+      function isUiExcludedNode(el) {
+        if (!el || !el.closest) return true;
+        return Boolean(el.closest(
+          '#messages-container, #posts-feed-list, #active-room-title, #active-room-subtitle, ' +
+          '#channel-list, #dm-list, #current-user-display, #current-user-handle, ' +
+          '#view-profile-name, #view-profile-handle, .fx-scene, #my-name-effect-preview, ' +
+          '#my-name-effect-picker, #translate-lang-select, script, style, code, kbd, textarea'
+        ));
+      }
+
+      function restoreUiLanguage() {
+        document.documentElement.dir = 'ltr';
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (uiOrigTextMap.has(node)) {
+            node.nodeValue = uiOrigTextMap.get(node);
+          }
+        }
+        document.querySelectorAll('[data-orig-placeholder]').forEach(el => {
+          el.setAttribute('placeholder', el.getAttribute('data-orig-placeholder'));
+        });
+        document.querySelectorAll('[data-orig-title]').forEach(el => {
+          el.setAttribute('title', el.getAttribute('data-orig-title'));
+        });
+      }
+
+      async function translateUiToPhoneLanguage() {
+        if (!state.userSettings.translateUiToPhone) {
+          restoreUiLanguage();
+          return;
+        }
+        const target = getDetectedPhoneLang();
+        if (!target || target === 'en') {
+          restoreUiLanguage();
+          return;
+        }
+        if (uiTransBusy) return;
+        uiTransBusy = true;
+
+        try {
+          const rtlLangs = ['ar', 'he', 'fa', 'ur'];
+          document.documentElement.dir = rtlLangs.includes(target.split('-')[0]) ? 'rtl' : 'ltr';
+
+          const allCache = storageGet('pulsechat_ui_i18n_v1', {});
+          const cache = allCache[target] || {};
+          const textItems = [];
+          const attrItems = [];
+          const missingSet = new Set();
+
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const parent = node.parentElement;
+            if (!parent || isUiExcludedNode(parent)) continue;
+            if (!uiOrigTextMap.has(node)) {
+              uiOrigTextMap.set(node, node.nodeValue);
+            }
+            const orig = uiOrigTextMap.get(node);
+            const trimmed = orig.trim();
+            if (!trimmed || trimmed.length < 2 || !/[a-zA-Z]/.test(trimmed)) continue;
+            textItems.push({ node, orig, trimmed });
+            if (!cache[trimmed]) missingSet.add(trimmed);
+          }
+
+          document.querySelectorAll('[placeholder], [title]').forEach(el => {
+            if (isUiExcludedNode(el)) return;
+            if (el.hasAttribute('placeholder')) {
+              if (!el.hasAttribute('data-orig-placeholder')) {
+                el.setAttribute('data-orig-placeholder', el.getAttribute('placeholder'));
+              }
+              const orig = el.getAttribute('data-orig-placeholder') || '';
+              const trimmed = orig.trim();
+              if (trimmed && /[a-zA-Z]/.test(trimmed)) {
+                attrItems.push({ el, attr: 'placeholder', trimmed });
+                if (!cache[trimmed]) missingSet.add(trimmed);
+              }
+            }
+            if (el.hasAttribute('title')) {
+              if (!el.hasAttribute('data-orig-title')) {
+                el.setAttribute('data-orig-title', el.getAttribute('title'));
+              }
+              const orig = el.getAttribute('data-orig-title') || '';
+              const trimmed = orig.trim();
+              if (trimmed && /[a-zA-Z]/.test(trimmed)) {
+                attrItems.push({ el, attr: 'title', trimmed });
+                if (!cache[trimmed]) missingSet.add(trimmed);
+              }
+            }
+          });
+
+          const applyCached = () => {
+            textItems.forEach(({ node, orig, trimmed }) => {
+              const t = cache[trimmed];
+              if (t && node.isConnected) {
+                const lead = orig.match(/^\s*/)[0];
+                const trail = orig.match(/\s*$/)[0];
+                const nextVal = lead + t + trail;
+                if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+              }
+            });
+            attrItems.forEach(({ el, attr, trimmed }) => {
+              const t = cache[trimmed];
+              if (t && el.isConnected && el.getAttribute(attr) !== t) {
+                el.setAttribute(attr, t);
+              }
+            });
+          };
+
+          applyCached();
+
+          const missing = Array.from(missingSet).slice(0, 120);
+          if (missing.length > 0) {
+            const concurrency = 3;
+            let idx = 0;
+            const worker = async () => {
+              while (idx < missing.length) {
+                const phrase = missing[idx++];
+                try {
+                  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(phrase)}&langpair=en|${encodeURIComponent(target)}`;
+                  const res = await fetch(url);
+                  if (res.ok) {
+                    const data = await res.json();
+                    const tr = data && data.responseData && data.responseData.translatedText;
+                    if (tr) cache[phrase] = tr;
+                  }
+                } catch (e) {}
+              }
+            };
+            await Promise.all(Array.from({ length: concurrency }, worker));
+            allCache[target] = cache;
+            storageSet('pulsechat_ui_i18n_v1', allCache);
+            if (state.userSettings.translateUiToPhone) applyCached();
+          }
+        } finally {
+          uiTransBusy = false;
+        }
+      }
+
+      function setupPhoneUiObserver() {
+        if (uiTransObserver) {
+          uiTransObserver.disconnect();
+          uiTransObserver = null;
+        }
+        if (!state.userSettings.translateUiToPhone) return;
+        uiTransObserver = new MutationObserver(() => {
+          if (!state.userSettings.translateUiToPhone || uiTransBusy) return;
+          if (uiTransRaf) return;
+          uiTransRaf = requestAnimationFrame(() => {
+            uiTransRaf = null;
+            translateUiToPhoneLanguage();
+          });
+        });
+        uiTransObserver.observe(document.body, { childList: true, subtree: true });
+      }
+
+      document.getElementById('setting-phone-lang-toggle')?.addEventListener('change', (e) => {
+        state.userSettings.translateUiToPhone = e.target.checked;
+        saveUserSettings(true);
+        setupPhoneUiObserver();
+        translateUiToPhoneLanguage();
+        const langCode = getDetectedPhoneLang();
+        if (e.target.checked) {
+          showToast(langCode === 'en' ? 'Phone language is already English' : `Translating website to ${langCode.toUpperCase()} (messages excluded)`, 'info');
+        } else {
+          showToast('Website language restored to English', 'info');
+        }
+      });
+
+      if (state.userSettings.translateUiToPhone) {
+        setupPhoneUiObserver();
+        setTimeout(() => translateUiToPhoneLanguage(), 250);
+      }
 
       // --- Custom Stickers Handlers ---
       function saveStickerToCollection(st) {
@@ -7110,8 +7735,22 @@
         const postsBtn = document.getElementById('mode-posts-btn');
         const navPostsBtn = document.getElementById('nav-posts-btn');
 
-        if (chatWrap) chatWrap.classList.toggle('hidden', state.viewMode === 'posts');
-        if (postsView) postsView.classList.toggle('hidden', state.viewMode !== 'posts');
+        if (chatWrap) {
+          chatWrap.classList.toggle('hidden', state.viewMode === 'posts');
+          if (state.viewMode === 'chat') {
+            chatWrap.classList.remove('view-smooth-enter');
+            void chatWrap.offsetWidth;
+            chatWrap.classList.add('view-smooth-enter');
+          }
+        }
+        if (postsView) {
+          postsView.classList.toggle('hidden', state.viewMode !== 'posts');
+          if (state.viewMode === 'posts') {
+            postsView.classList.remove('view-smooth-enter');
+            void postsView.offsetWidth;
+            postsView.classList.add('view-smooth-enter');
+          }
+        }
 
         if (chatBtn && postsBtn) {
           if (state.viewMode === 'posts') {
@@ -7131,6 +7770,13 @@
           updatePostsPromptAvatar();
           renderPostsFeed();
           safeCreateIcons();
+        } else if (state.activeRoomId) {
+          delete state.unreadCounts[state.activeRoomId];
+          delete state.unreadMentions[state.activeRoomId];
+          storageSet(STORAGE_KEYS.UNREAD, state.unreadCounts);
+          storageSet(STORAGE_KEYS.UNREAD_MENTIONS, state.unreadMentions);
+          scheduleRenderSidebar();
+          markRoomRead(state.activeRoomId);
         }
       }
 
@@ -7235,7 +7881,7 @@
           const commentsOpen = state.openCommentPostIds.has(post.id);
 
           const card = document.createElement('article');
-          card.className = 'rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800/90 shadow-lg overflow-hidden transition hover:border-slate-700/90';
+          card.className = 'rounded-2xl bg-slate-900/95 border border-slate-800/90 shadow-lg overflow-hidden transition hover:border-slate-700/90';
 
           let bodyHtml = '';
           const themeCls = POST_CARD_THEMES[post.cardTheme || 'none'] || '';
@@ -7243,8 +7889,10 @@
             bodyHtml += `<div class="mx-4 mb-3 p-6 rounded-2xl ${themeCls} text-center flex items-center justify-center min-h-[140px]">
               <p class="text-base sm:text-lg font-extrabold leading-snug tracking-tight drop-shadow-sm">${formatPostCaption(post.text)}</p>
             </div>`;
+            const postEmbeds = renderRichEmbedsHtml(post.text);
+            if (postEmbeds) bodyHtml += `<div class="px-4 pb-3">${postEmbeds}</div>`;
           } else if (post.text) {
-            bodyHtml += `<div class="px-4 pb-3 text-sm text-slate-100 leading-relaxed break-words">${formatPostCaption(post.text)}</div>`;
+            bodyHtml += `<div class="px-4 pb-3 text-sm text-slate-100 leading-relaxed break-words">${formatPostCaption(post.text)}${renderRichEmbedsHtml(post.text)}</div>`;
           }
 
           if (post.imageData) {
@@ -7306,7 +7954,11 @@
             ? `<img src="${authorAvatar}" alt="" class="w-full h-full object-cover" />`
             : escapeHtml(getInitials(authorName));
 
+          const repostBanner = post.repostedFrom
+            ? `<div class="px-4 pt-2.5 pb-0.5 flex items-center gap-1.5 text-[11px] text-emerald-300 font-semibold"><span>🔁</span><span>Reposted from @${escapeHtml(post.repostedFrom.authorHandle || 'ghost')}</span></div>`
+            : '';
           card.innerHTML = `
+            ${repostBanner}
             <div class="p-4 pb-2.5 flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="relative w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden" style="background-color:${escapeHtml(authorColor)}">
@@ -7345,10 +7997,18 @@
                 <button type="button" data-toggle-comments="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-full border transition flex items-center gap-1 ${commentsOpen ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-200 font-bold' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'}">
                   <span>💬</span><span>${comments.length}</span>
                 </button>
+                <button type="button" data-repost-post="${escapeHtml(post.id)}" title="Repost to Ghost Feed" class="px-2.5 py-1 rounded-full border transition flex items-center gap-1 bg-slate-950/60 border-slate-800 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300">
+                  <span>🔁</span><span>${post.reposts || 0}</span>
+                </button>
               </div>
-              <button type="button" data-save-post="${escapeHtml(post.id)}" title="${isSaved ? 'Remove bookmark' : 'Save post'}" class="px-2.5 py-1 rounded-full border transition flex items-center gap-1 ${isSaved ? 'bg-amber-500/20 border-amber-400/50 text-amber-200 font-bold' : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'}">
-                <span>🔖</span>
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-share-post-chat="${escapeHtml(post.id)}" title="Share to chat" class="px-2.5 py-1 rounded-full border transition flex items-center gap-1 bg-slate-950/60 border-slate-800 text-slate-300 hover:text-indigo-300 hover:border-indigo-500/50">
+                  <span>📤</span>
+                </button>
+                <button type="button" data-save-post="${escapeHtml(post.id)}" title="${isSaved ? 'Remove bookmark' : 'Save post'}" class="px-2.5 py-1 rounded-full border transition flex items-center gap-1 ${isSaved ? 'bg-amber-500/20 border-amber-400/50 text-amber-200 font-bold' : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'}">
+                  <span>🔖</span>
+                </button>
+              </div>
             </div>
             ${commentsHtml}
           `;
@@ -7641,6 +8301,53 @@
           if (state.openCommentPostIds.has(pid)) state.openCommentPostIds.delete(pid);
           else state.openCommentPostIds.add(pid);
           renderPostsFeed();
+          return;
+        }
+
+        const repostBtn = e.target.closest('[data-repost-post]');
+        if (repostBtn) {
+          if (state.isGuest || !state.currentUser) { showToast('Sign in to repost!', 'info'); return; }
+          const pid = repostBtn.getAttribute('data-repost-post');
+          const orig = state.posts.find(p => p.id === pid);
+          if (!orig) return;
+          orig.reposts = (orig.reposts || 0) + 1;
+          await savePostUpdate(orig);
+          const prof = state.profiles[state.currentUser.username] || state.currentUser;
+          const newPost = {
+            id: 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            authorHandle: state.currentUser.username,
+            authorName: prof.displayName || state.currentUser.displayName,
+            authorColor: prof.color || state.currentUser.color || '#4f46e5',
+            authorAvatar: prof.avatarData || '',
+            vibe: orig.vibe || 'hottake',
+            text: orig.text || '',
+            cardTheme: orig.cardTheme || 'none',
+            imageData: orig.imageData || '',
+            poll: null,
+            reposts: 0,
+            repostedFrom: {
+              id: orig.id,
+              authorHandle: orig.repostedFrom ? orig.repostedFrom.authorHandle : orig.authorHandle,
+              authorName: orig.repostedFrom ? orig.repostedFrom.authorName : orig.authorName
+            },
+            reactions: { heart: [], fire: [], skull: [] },
+            comments: [],
+            createdAt: Date.now()
+          };
+          state.posts.unshift(newPost);
+          storageSet(STORAGE_KEYS.POSTS, state.posts);
+          if (fbDb) {
+            try { await fbDb.collection('posts').doc(newPost.id).set(newPost); } catch (err) {}
+          }
+          await awardXp(5);
+          showToast('Reposted to Ghost Feed! +5 XP', 'success');
+          renderPostsFeed();
+          return;
+        }
+
+        const shareChatBtn = e.target.closest('[data-share-post-chat]');
+        if (shareChatBtn) {
+          openSharePostModal(shareChatBtn.getAttribute('data-share-post-chat'));
           return;
         }
 
