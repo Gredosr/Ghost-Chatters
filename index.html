@@ -1470,9 +1470,14 @@
 
   <!-- Image Lightbox Modal -->
   <div id="image-lightbox-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xs">
-    <button type="button" id="close-lightbox-btn" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800/80 text-white hover:bg-slate-700">
-      <i data-lucide="x" class="w-5 h-5"></i>
-    </button>
+    <div class="absolute top-4 right-4 flex items-center gap-2 z-10">
+      <a id="download-lightbox-btn" href="#" download="ghost-chat-photo.jpg" class="p-2.5 rounded-full bg-slate-800/85 text-white hover:bg-slate-700 transition" title="Save picture">
+        <i data-lucide="download" class="w-5 h-5"></i>
+      </a>
+      <button type="button" id="close-lightbox-btn" class="p-2.5 rounded-full bg-slate-800/85 text-white hover:bg-slate-700 transition" title="Close">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
     <img id="lightbox-img" alt="Full size picture" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain" />
   </div>
 
@@ -1878,6 +1883,10 @@
       const seenNotifMsgIds = new Set();
       let presenceInterval = null;
       let initialRoomSnapLoaded = false;
+      const olderMessagesByRoom = {};
+      const hasMoreMessagesByRoom = {};
+      const loadingOlderByRoom = {};
+      let preserveScrollOnNextRender = false;
       let activeEnteredUsername = '';
 
       if (isFirebaseConfigured) {
@@ -3908,6 +3917,7 @@
           if (unsubscribeMessages) unsubscribeMessages();
           initialRoomSnapLoaded = false;
           const queriedRoomId = state.activeRoomId;
+          if (hasMoreMessagesByRoom[queriedRoomId] === undefined) hasMoreMessagesByRoom[queriedRoomId] = true;
           unsubscribeMessages = fbDb
             .collection('rooms')
             .doc(queriedRoomId)
@@ -3917,7 +3927,15 @@
             .onSnapshot((snap) => {
               if (queriedRoomId !== state.activeRoomId) return;
               const prevIds = new Set((state.messages[queriedRoomId] || []).map(m => m.id));
-              const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+              const liveMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+              if (!olderMessagesByRoom[queriedRoomId] || olderMessagesByRoom[queriedRoomId].length === 0) {
+                hasMoreMessagesByRoom[queriedRoomId] = snap.docs.length >= 50;
+              }
+              const older = olderMessagesByRoom[queriedRoomId] || [];
+              const mergedMap = new Map();
+              older.forEach(m => mergedMap.set(m.id, m));
+              liveMsgs.forEach(m => mergedMap.set(m.id, m));
+              const msgs = Array.from(mergedMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
               state.messages[queriedRoomId] = msgs;
               try {
                 const lite = msgs.slice(-25).map(m => {
@@ -4269,7 +4287,7 @@
             ${attachmentHtml}
             ${msg.imageData ? `
               <div class="mt-2">
-                <img src="${msg.imageData}" alt="Sent photo" class="max-w-xs sm:max-w-sm max-h-72 rounded-xl border border-slate-800 object-cover cursor-pointer hover:opacity-95 transition" data-preview-img="${msg.imageData}" />
+                <img src="${msg.imageData}" alt="Sent photo" class="max-w-xs sm:max-w-sm max-h-72 rounded-xl border border-slate-800 object-cover cursor-pointer hover:opacity-95 transition" data-lightbox-src="${msg.imageData}" data-preview-img="${msg.imageData}" />
               </div>
             ` : ''}
             ${msg.videoData ? `
@@ -4412,6 +4430,11 @@
         }
 
         const isSameContext = (lastRenderedRoomId === state.activeRoomId && lastRenderedQuery === query);
+        const prevScrollHeight = messagesContainer.scrollHeight;
+        const prevScrollTop = messagesContainer.scrollTop;
+        const shouldPreserveScroll = isSameContext && preserveScrollOnNextRender;
+        preserveScrollOnNextRender = false;
+
         const existingMap = new Map();
         if (isSameContext) {
           Array.from(messagesContainer.children).forEach(el => {
@@ -4423,7 +4446,19 @@
           messagesContainer.innerHTML = '';
         }
 
-        const wasNearBottom = !isSameContext || (messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight) < 120;
+        const showLoadOlder = Boolean(isFirebaseConfigured && fbDb && !query && hasMoreMessagesByRoom[state.activeRoomId] && filtered.length >= 25);
+        let topOffset = 0;
+        if (showLoadOlder) {
+          const olderBar = document.createElement('div');
+          olderBar.id = 'load-older-bar';
+          olderBar.className = 'flex justify-center py-2';
+          const isLoadingOlder = Boolean(loadingOlderByRoom[state.activeRoomId]);
+          olderBar.innerHTML = `<button type="button" id="load-older-msgs-btn" class="px-3.5 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-indigo-300 transition flex items-center gap-1.5 shadow-sm" ${isLoadingOlder ? 'disabled' : ''}><span>${isLoadingOlder ? '⏳ Loading older messages...' : '↑ Load older messages'}</span></button>`;
+          messagesContainer.prepend(olderBar);
+          topOffset = 1;
+        }
+
+        const wasNearBottom = !isSameContext || (!shouldPreserveScroll && (messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight) < 120);
         let hadNewMessage = !isSameContext;
         const activeIds = new Set();
 
@@ -4460,16 +4495,17 @@
           const sig = getMessageSignature(msg, isGrouped, isOwn, canDelete, cachedProf, isMutedRevealed, isSeen, canPin);
 
           const existingEl = existingMap.get(msg.id);
+          const targetIdx = idx + topOffset;
           if (existingEl && existingEl.getAttribute('data-msg-sig') === sig) {
-            if (messagesContainer.children[idx] !== existingEl) {
-              messagesContainer.insertBefore(existingEl, messagesContainer.children[idx] || null);
+            if (messagesContainer.children[targetIdx] !== existingEl) {
+              messagesContainer.insertBefore(existingEl, messagesContainer.children[targetIdx] || null);
             }
             animatedMsgIds.add(msg.id);
             return;
           }
 
-          const isBrandNew = isSameContext && initialRoomSnapLoaded && !animatedMsgIds.has(msg.id);
-          if (!existingEl) hadNewMessage = true;
+          const isBrandNew = isSameContext && initialRoomSnapLoaded && !shouldPreserveScroll && !animatedMsgIds.has(msg.id);
+          if (!existingEl && !shouldPreserveScroll) hadNewMessage = true;
           animatedMsgIds.add(msg.id);
 
           const newRow = buildMessageRowElement(msg, idx, filtered, isBrandNew, isSeen);
@@ -4477,7 +4513,7 @@
           if (existingEl) {
             existingEl.replaceWith(newRow);
           } else {
-            messagesContainer.insertBefore(newRow, messagesContainer.children[idx] || null);
+            messagesContainer.insertBefore(newRow, messagesContainer.children[targetIdx] || null);
           }
           safeCreateIcons(newRow);
         });
@@ -4492,7 +4528,9 @@
 
         lastRenderedRoomId = state.activeRoomId;
         lastRenderedQuery = query;
-        if (hadNewMessage || wasNearBottom) {
+        if (shouldPreserveScroll) {
+          messagesContainer.scrollTop = prevScrollTop + (messagesContainer.scrollHeight - prevScrollHeight);
+        } else if (hadNewMessage || wasNearBottom) {
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
       }
@@ -5381,19 +5419,98 @@
           }
           return;
         }
-        const imgEl = e.target.closest('[data-lightbox-src]');
+        if (e.target.closest('#load-older-msgs-btn')) {
+          loadOlderMessages();
+          return;
+        }
+        const imgEl = e.target.closest('[data-lightbox-src], [data-preview-img]');
         if (imgEl) {
-          document.getElementById('lightbox-img').src = imgEl.getAttribute('data-lightbox-src');
-          document.getElementById('image-lightbox-modal').classList.remove('hidden');
+          const src = imgEl.getAttribute('data-lightbox-src') || imgEl.getAttribute('data-preview-img') || imgEl.src;
+          if (src) openImageLightbox(src);
         }
       });
 
+      function openImageLightbox(src) {
+        const img = document.getElementById('lightbox-img');
+        const dl = document.getElementById('download-lightbox-btn');
+        if (img) img.src = src;
+        if (dl) dl.href = src;
+        document.getElementById('image-lightbox-modal').classList.remove('hidden');
+        safeCreateIcons();
+      }
+
+      async function loadOlderMessages() {
+        const roomId = state.activeRoomId;
+        if (!isFirebaseConfigured || !fbDb || !roomId) return;
+        if (loadingOlderByRoom[roomId] || hasMoreMessagesByRoom[roomId] === false) return;
+        const current = state.messages[roomId] || [];
+        if (current.length === 0) return;
+        const oldestTs = current[0].ts;
+        if (!oldestTs) {
+          hasMoreMessagesByRoom[roomId] = false;
+          renderMessages();
+          return;
+        }
+        loadingOlderByRoom[roomId] = true;
+        renderMessages();
+        try {
+          const snap = await fbDb
+            .collection('rooms')
+            .doc(roomId)
+            .collection('messages')
+            .orderBy('ts', 'desc')
+            .where('ts', '<', oldestTs)
+            .limit(40)
+            .get();
+          const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+          hasMoreMessagesByRoom[roomId] = snap.docs.length >= 40;
+          if (fetched.length > 0) {
+            const existingOlder = olderMessagesByRoom[roomId] || [];
+            const map = new Map();
+            fetched.forEach(m => map.set(m.id, m));
+            existingOlder.forEach(m => map.set(m.id, m));
+            olderMessagesByRoom[roomId] = Array.from(map.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+            const fullMap = new Map();
+            olderMessagesByRoom[roomId].forEach(m => fullMap.set(m.id, m));
+            (state.messages[roomId] || []).forEach(m => fullMap.set(m.id, m));
+            state.messages[roomId] = Array.from(fullMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            preserveScrollOnNextRender = true;
+          }
+        } catch (err) {
+          console.error('loadOlderMessages error:', err);
+          showToast('Could not load older messages.', 'error');
+        } finally {
+          loadingOlderByRoom[roomId] = false;
+          if (roomId === state.activeRoomId) renderMessages();
+        }
+      }
+
+      messagesContainer.addEventListener('scroll', () => {
+        if (messagesContainer.scrollTop < 48 && hasMoreMessagesByRoom[state.activeRoomId] && !loadingOlderByRoom[state.activeRoomId] && !state.msgSearchQuery.trim()) {
+          loadOlderMessages();
+        }
+      }, { passive: true });
+
+      document.addEventListener('click', (e) => {
+        const feedImg = e.target.closest('#posts-feed-list [data-lightbox-src]');
+        if (feedImg) {
+          const src = feedImg.getAttribute('data-lightbox-src') || feedImg.src;
+          if (src) openImageLightbox(src);
+        }
+      });
       document.getElementById('close-lightbox-btn').addEventListener('click', () => {
         document.getElementById('image-lightbox-modal').classList.add('hidden');
       });
       document.getElementById('image-lightbox-modal').addEventListener('click', (e) => {
         if (e.target.id === 'image-lightbox-modal') {
           document.getElementById('image-lightbox-modal').classList.add('hidden');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const lb = document.getElementById('image-lightbox-modal');
+          if (lb && !lb.classList.contains('hidden')) lb.classList.add('hidden');
         }
       });
 
@@ -8318,7 +8435,7 @@
 
           if (post.imageData) {
             bodyHtml += `<div class="px-4 pb-3">
-              <img src="${post.imageData}" alt="Post photo" loading="lazy" class="w-full max-h-[420px] object-cover rounded-xl border border-slate-800 bg-slate-950" />
+              <img src="${post.imageData}" alt="Post photo" loading="lazy" data-lightbox-src="${post.imageData}" class="w-full max-h-[420px] object-cover rounded-xl border border-slate-800 bg-slate-950 cursor-pointer hover:opacity-95 transition" />
             </div>`;
           }
 
