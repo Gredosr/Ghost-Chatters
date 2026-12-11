@@ -1761,29 +1761,54 @@
   </div>
 
   <!-- Shareable Add Me QR Card Modal -->
-  <div id="share-card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-    <div class="w-full max-w-xs bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
-      <div id="share-card-banner" class="h-16 bg-indigo-600 relative">
-        <button type="button" id="close-share-card-modal" class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/40 text-white hover:bg-black/60">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="px-5 pb-5 text-center">
-        <div id="share-card-avatar" class="w-16 h-16 -mt-8 mx-auto rounded-full border-4 border-slate-900 flex items-center justify-center text-white font-bold text-xl overflow-hidden bg-indigo-600 shadow-lg">
-          <img id="share-card-img" alt="" class="hidden w-full h-full object-cover" />
-          <span id="share-card-initials"></span>
+  <div id="share-card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div id="share-card-shell" class="w-full max-w-xs p-[1.5px] rounded-[28px] bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 shadow-[0_0_40px_rgba(99,102,241,0.35)]">
+      <div class="bg-slate-950/95 rounded-[26.5px] overflow-hidden">
+        <div id="share-card-banner" class="h-16 bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-pink-500 relative">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.22),transparent_60%)]"></div>
+          <span class="absolute top-2.5 left-3 px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-xs text-[10px] font-bold tracking-wider uppercase text-white/90">👻 Ghost Pass</span>
+          <button type="button" id="close-share-card-modal" class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/40 text-white hover:bg-black/60 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
-        <h3 id="share-card-name" class="mt-2 text-base font-bold text-white"></h3>
-        <p id="share-card-handle" class="text-xs text-slate-400"></p>
-        <p id="share-card-vibe" class="mt-1 text-[11px] text-indigo-300"></p>
-        <div class="mt-3 p-3 rounded-2xl bg-slate-950 border border-slate-800 inline-block">
-          <canvas id="share-qr-canvas" width="168" height="168" class="rounded-lg bg-white p-1.5 mx-auto block"></canvas>
+        <div class="px-5 pb-5 text-center">
+          <div id="share-card-avatar" class="w-16 h-16 -mt-8 mx-auto rounded-full border-4 border-slate-950 flex items-center justify-center text-white font-bold text-xl overflow-hidden bg-indigo-600 shadow-xl relative z-10">
+            <img id="share-card-img" alt="" class="hidden w-full h-full object-cover" />
+            <span id="share-card-initials"></span>
+          </div>
+          <h3 id="share-card-name" class="mt-2 text-base font-extrabold tracking-tight text-white"></h3>
+          <p id="share-card-handle" class="text-xs font-medium text-slate-400"></p>
+          <p id="share-card-vibe" class="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] text-indigo-300"></p>
+
+          <div class="mt-3 p-2.5 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/15 inline-block shadow-inner">
+            <div class="bg-white rounded-xl p-1.5 shadow-md">
+              <canvas id="share-qr-canvas" width="440" height="440" class="w-44 h-44 rounded-lg block"></canvas>
+            </div>
+          </div>
+
+          <div id="qr-theme-pills" class="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap">
+            <button type="button" data-qr-theme="cyber" class="qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-indigo-600 text-white ring-1 ring-white/40 transition">⚡ Cyber</button>
+            <button type="button" data-qr-theme="holo" class="qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🔮 Holo</button>
+            <button type="button" data-qr-theme="sunset" class="qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🌅 Sunset</button>
+            <button type="button" data-qr-theme="toxic" class="qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🧪 Toxic</button>
+            <button type="button" data-qr-theme="mono" class="qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🖤 Stealth</button>
+          </div>
+
+          <p class="mt-2 text-[10px] font-medium text-slate-400 flex items-center justify-center gap-1">
+            <span>📸</span><span>Point camera to scan &amp; add me</span>
+          </p>
+
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" id="download-share-qr-btn" class="py-2.5 rounded-xl bg-white text-slate-950 hover:bg-slate-100 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Save Card</span>
+            </button>
+            <button type="button" id="copy-invite-link-btn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              <span>Copy Link</span>
+            </button>
+          </div>
         </div>
-        <p class="mt-2 text-[10px] text-slate-500">Scan to view profile &amp; add on Ghost Chat</p>
-        <button type="button" id="copy-invite-link-btn" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
-          <i data-lucide="link" class="w-3.5 h-3.5"></i>
-          <span>Copy Add-Me Link</span>
-        </button>
       </div>
     </div>
   </div>
@@ -2217,7 +2242,7 @@
         return false;
       }
 
-      // Compact pure-JS QR Code encoder (Byte mode, Version 1-4, ECC-L)
+      // Pure-JS QR Code encoder (Byte mode, Version 1-8, ECC-Q 25% recovery for center badge scannability)
       const QR_GEN = (function () {
         const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
         let x = 1;
@@ -2244,11 +2269,14 @@
           return res.slice(data.length);
         }
         const VERS = [
-          { v: 1, size: 21, dataBytes: 19, ecBytes: 7, align: [] },
-          { v: 2, size: 25, dataBytes: 34, ecBytes: 10, align: [6, 18] },
-          { v: 3, size: 29, dataBytes: 55, ecBytes: 15, align: [6, 22] },
-          { v: 4, size: 33, dataBytes: 80, ecBytes: 20, align: [6, 26] },
-          { v: 5, size: 37, dataBytes: 108, ecBytes: 26, align: [6, 30] }
+          { v: 1, size: 21, dataBytes: 13, blocks: [[1, 13, 13]], align: [] },
+          { v: 2, size: 25, dataBytes: 22, blocks: [[1, 22, 22]], align: [6, 18] },
+          { v: 3, size: 29, dataBytes: 34, blocks: [[2, 17, 18]], align: [6, 22] },
+          { v: 4, size: 33, dataBytes: 48, blocks: [[2, 24, 26]], align: [6, 26] },
+          { v: 5, size: 37, dataBytes: 62, blocks: [[2, 15, 18], [2, 16, 18]], align: [6, 30] },
+          { v: 6, size: 41, dataBytes: 76, blocks: [[4, 19, 24]], align: [6, 34] },
+          { v: 7, size: 45, dataBytes: 88, blocks: [[2, 14, 18], [4, 15, 18]], align: [6, 22, 38], verBits: 0x07c94 },
+          { v: 8, size: 49, dataBytes: 110, blocks: [[4, 18, 22], [2, 19, 22]], align: [6, 24, 42], verBits: 0x085bc }
         ];
         return function encode(text) {
           const bytes = new TextEncoder().encode(text);
@@ -2268,7 +2296,21 @@
           }
           let pad = 0;
           while (cw.length < ver.dataBytes) cw.push((pad++ % 2 === 0) ? 236 : 17);
-          const allCw = cw.concat(rsEncode(cw, ver.ecBytes));
+          const dataBlocks = [], ecBlocks = [];
+          let offset = 0;
+          for (const [count, dLen, ecLen] of ver.blocks) {
+            for (let b = 0; b < count; b++) {
+              const blk = cw.slice(offset, offset + dLen);
+              offset += dLen;
+              dataBlocks.push(blk);
+              ecBlocks.push(rsEncode(blk, ecLen));
+            }
+          }
+          const allCw = [];
+          const maxD = Math.max(...dataBlocks.map(b => b.length));
+          for (let i = 0; i < maxD; i++) for (const b of dataBlocks) if (i < b.length) allCw.push(b[i]);
+          const maxE = Math.max(...ecBlocks.map(b => b.length));
+          for (let i = 0; i < maxE; i++) for (const b of ecBlocks) if (i < b.length) allCw.push(b[i]);
           const n = ver.size;
           const m = Array.from({ length: n }, () => new Array(n).fill(null));
           const resv = Array.from({ length: n }, () => new Array(n).fill(false));
@@ -2282,14 +2324,25 @@
           placeFinder(0, 0); placeFinder(0, n - 7); placeFinder(n - 7, 0);
           for (let i = 8; i < n - 8; i++) { setMod(6, i, i % 2 === 0); setMod(i, 6, i % 2 === 0); }
           if (ver.align.length >= 2) {
-            const c = ver.align[1];
-            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
-              setMod(c + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            for (const r0 of ver.align) {
+              for (const c0 of ver.align) {
+                if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === n - 7) || (r0 === n - 7 && c0 === 6)) continue;
+                for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+                  setMod(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+                }
+              }
             }
           }
           setMod(n - 8, 8, 1);
           for (let i = 0; i < 9; i++) { if (i !== 6) { resv[8][i] = true; resv[i][8] = true; } }
           for (let i = n - 8; i < n; i++) { resv[8][i] = true; resv[i][8] = true; }
+          if (ver.verBits) {
+            for (let i = 0; i < 18; i++) {
+              const bit = (ver.verBits >> i) & 1;
+              const r = Math.floor(i / 3), c = n - 11 + (i % 3);
+              setMod(r, c, bit); setMod(c, r, bit);
+            }
+          }
           const allBits = [];
           for (const b of allCw) for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1);
           let bi = 0, up = true;
@@ -2307,7 +2360,10 @@
             }
             up = !up;
           }
-          const fmt = 0x77c4; // ECC-L (01) + Mask 0 (000) BCH-encoded
+          let fmtData = 0b11000 << 10;
+          let rem = fmtData;
+          for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+          const fmt = (fmtData | rem) ^ 0x5412;
           const f1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
           const f2 = [[n-1,8],[n-2,8],[n-3,8],[n-4,8],[n-5,8],[n-6,8],[n-7,8],[8,n-8],[8,n-7],[8,n-6],[8,n-5],[8,n-4],[8,n-3],[8,n-2],[8,n-1]];
           for (let i = 0; i < 15; i++) {
@@ -2318,23 +2374,120 @@
         };
       })();
 
-      function drawQrToCanvas(canvas, text) {
+      const QR_THEMES = {
+        cyber:  { c1: '#312e81', c2: '#be185d', eyeOuter: '#0f172a', eyeInner: '#7c3aed', shell: 'from-indigo-500 via-fuchsia-500 to-cyan-400', banner: 'from-indigo-600 via-fuchsia-600 to-pink-500' },
+        holo:   { c1: '#5b21b6', c2: '#0369a1', eyeOuter: '#1e1b4b', eyeInner: '#0284c7', shell: 'from-violet-500 via-sky-400 to-emerald-300', banner: 'from-violet-600 via-indigo-600 to-cyan-500' },
+        sunset: { c1: '#9a3412', c2: '#9d174d', eyeOuter: '#1c1917', eyeInner: '#db2777', shell: 'from-orange-500 via-rose-500 to-amber-400', banner: 'from-orange-500 via-rose-500 to-pink-600' },
+        toxic:  { c1: '#115e59', c2: '#3f6212', eyeOuter: '#052e16', eyeInner: '#15803d', shell: 'from-emerald-400 via-lime-400 to-teal-500', banner: 'from-teal-600 via-emerald-600 to-lime-500' },
+        mono:   { c1: '#09090b', c2: '#334155', eyeOuter: '#09090b', eyeInner: '#1e293b', shell: 'from-slate-400 via-slate-600 to-slate-800', banner: 'from-slate-800 via-slate-900 to-black' }
+      };
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawQrToCanvas(canvas, text, themeKey = 'cyber') {
         if (!canvas) return;
         const matrix = QR_GEN(text);
         const n = matrix.length;
         const ctx = canvas.getContext('2d');
         const size = canvas.width;
-        const quiet = 2;
-        const cell = Math.floor(size / (n + quiet * 2));
-        const offset = Math.floor((size - cell * n) / 2);
+        const quiet = 4;
+        const cell = (size / (n + quiet * 2));
+        const offset = quiet * cell;
+        const theme = QR_THEMES[themeKey] || QR_THEMES.cyber;
+
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = '#0f172a';
+
+        const grad = ctx.createLinearGradient(offset, offset, size - offset, size - offset);
+        grad.addColorStop(0, theme.c1);
+        grad.addColorStop(1, theme.c2);
+
+        const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+        const centerMod = n / 2;
+        const badgeModRad = n * 0.132;
+
+        // Draw rounded squircle data modules
+        ctx.fillStyle = grad;
+        const pad = cell * 0.06;
+        const modSize = cell - pad * 2;
+        const modRad = modSize * 0.34;
         for (let r = 0; r < n; r++) {
           for (let c = 0; c < n; c++) {
-            if (matrix[r][c]) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            if (!matrix[r][c] || inFinder(r, c)) continue;
+            const dist = Math.hypot(r + 0.5 - centerMod, c + 0.5 - centerMod);
+            if (dist < badgeModRad) continue;
+            drawRoundedRectPath(ctx, offset + c * cell + pad, offset + r * cell + pad, modSize, modSize, modRad);
+            ctx.fill();
           }
         }
+
+        // Draw stylized high-contrast finder eyes
+        const finders = [[0, 0], [0, n - 7], [n - 7, 0]];
+        for (const [fr, fc] of finders) {
+          const x0 = offset + fc * cell;
+          const y0 = offset + fr * cell;
+          const outerW = cell * 7;
+          ctx.fillStyle = theme.eyeOuter;
+          drawRoundedRectPath(ctx, x0, y0, outerW, outerW, cell * 1.65);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          drawRoundedRectPath(ctx, x0 + cell, y0 + cell, cell * 5, cell * 5, cell * 1.15);
+          ctx.fill();
+          ctx.fillStyle = theme.eyeInner;
+          drawRoundedRectPath(ctx, x0 + cell * 2, y0 + cell * 2, cell * 3, cell * 3, cell * 0.8);
+          ctx.fill();
+        }
+
+        // Draw crisp center Ghost badge (protected by ECC-Q 25% recovery)
+        const cx = size / 2;
+        const cy = size / 2;
+        const br = badgeModRad * cell;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, br + cell * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        const badgeGrad = ctx.createLinearGradient(cx - br, cy - br, cx + br, cy + br);
+        badgeGrad.addColorStop(0, theme.c1);
+        badgeGrad.addColorStop(1, theme.c2);
+        ctx.fillStyle = badgeGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, br, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw vector ghost icon inside center badge
+        const gs = br * 0.54;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy - gs * 0.14, gs * 0.72, Math.PI, 0, false);
+        ctx.lineTo(cx + gs * 0.72, cy + gs * 0.78);
+        ctx.lineTo(cx + gs * 0.36, cy + gs * 0.52);
+        ctx.lineTo(cx, cy + gs * 0.82);
+        ctx.lineTo(cx - gs * 0.36, cy + gs * 0.52);
+        ctx.lineTo(cx - gs * 0.72, cy + gs * 0.78);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = theme.eyeOuter;
+        ctx.beginPath();
+        ctx.arc(cx - gs * 0.25, cy - gs * 0.12, gs * 0.13, 0, Math.PI * 2);
+        ctx.arc(cx + gs * 0.25, cy - gs * 0.12, gs * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       const MEMES = [
@@ -7603,11 +7756,29 @@
       // --- Shareable Add Me Profile Card & QR Code ---
       const shareCardModal = document.getElementById('share-card-modal');
       let activeShareLink = '';
+      let activeShareProf = null;
+      let activeQrTheme = localStorage.getItem('ghost_qr_theme') || 'cyber';
+      function applyQrThemeUi(themeKey) {
+        activeQrTheme = QR_THEMES[themeKey] ? themeKey : 'cyber';
+        localStorage.setItem('ghost_qr_theme', activeQrTheme);
+        const t = QR_THEMES[activeQrTheme];
+        const shell = document.getElementById('share-card-shell');
+        const banner = document.getElementById('share-card-banner');
+        if (shell) shell.className = `w-full max-w-xs p-[1.5px] rounded-[28px] bg-gradient-to-br ${t.shell} shadow-[0_0_40px_rgba(99,102,241,0.35)]`;
+        if (banner) banner.className = `h-16 bg-gradient-to-r ${t.banner} relative`;
+        document.querySelectorAll('.qr-theme-btn').forEach(btn => {
+          const active = btn.dataset.qrTheme === activeQrTheme;
+          btn.className = active
+            ? 'qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-indigo-600 text-white ring-1 ring-white/40 transition'
+            : 'qr-theme-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+        if (activeShareLink) drawQrToCanvas(document.getElementById('share-qr-canvas'), activeShareLink, activeQrTheme);
+      }
       function openShareCardModal(prof) {
         if (!prof || !prof.username) return;
+        activeShareProf = prof;
         const baseUrl = window.location.origin + window.location.pathname;
         activeShareLink = `${baseUrl}?add=@${prof.username}`;
-        document.getElementById('share-card-banner').style.backgroundColor = prof.color || '#4f46e5';
         const av = document.getElementById('share-card-avatar');
         av.style.backgroundColor = prof.color || '#4f46e5';
         const img = document.getElementById('share-card-img');
@@ -7617,10 +7788,13 @@
         document.getElementById('share-card-name').textContent = (prof.country ? prof.country + ' ' : '') + (prof.displayName || prof.username);
         document.getElementById('share-card-handle').textContent = '@' + prof.username;
         document.getElementById('share-card-vibe').textContent = prof.vibe || '👻 Ghost Chat Member';
-        drawQrToCanvas(document.getElementById('share-qr-canvas'), activeShareLink);
+        applyQrThemeUi(activeQrTheme);
         shareCardModal.classList.remove('hidden');
         safeCreateIcons();
       }
+      document.querySelectorAll('.qr-theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyQrThemeUi(btn.dataset.qrTheme));
+      });
       document.getElementById('open-my-share-card-btn').addEventListener('click', () => {
         if (!state.currentUser) return;
         openShareCardModal(state.currentUser);
@@ -7634,6 +7808,48 @@
       document.getElementById('copy-invite-link-btn').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(activeShareLink); showToast('Add-Me link copied!', 'success'); }
         catch (e) { showToast(activeShareLink, 'info'); }
+      });
+      document.getElementById('download-share-qr-btn').addEventListener('click', () => {
+        const qrCanvas = document.getElementById('share-qr-canvas');
+        if (!qrCanvas || !activeShareProf) return;
+        const t = QR_THEMES[activeQrTheme] || QR_THEMES.cyber;
+        const out = document.createElement('canvas');
+        out.width = 640; out.height = 820;
+        const ctx = out.getContext('2d');
+        const bgGrad = ctx.createLinearGradient(0, 0, 640, 820);
+        bgGrad.addColorStop(0, '#020617');
+        bgGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 640, 820);
+
+        const bannerGrad = ctx.createLinearGradient(0, 0, 640, 180);
+        bannerGrad.addColorStop(0, t.c1);
+        bannerGrad.addColorStop(1, t.c2);
+        ctx.fillStyle = bannerGrad;
+        ctx.fillRect(0, 0, 640, 130);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((activeShareProf.displayName || activeShareProf.username), 320, 195);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '20px system-ui, -apple-system, sans-serif';
+        ctx.fillText('@' + activeShareProf.username, 320, 228);
+
+        ctx.fillStyle = '#ffffff';
+        drawRoundedRectPath(ctx, 100, 265, 440, 440, 28);
+        ctx.fill();
+        ctx.drawImage(qrCanvas, 100, 265, 440, 440);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 18px system-ui, -apple-system, sans-serif';
+        ctx.fillText('📸 Scan to add me on Ghost Chat', 320, 755);
+
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png');
+        a.download = `ghost-pass-${activeShareProf.username}.png`;
+        a.click();
+        showToast('Ghost Pass QR card saved!', 'success');
       });
       function checkDeepLinkAddUser() {
         const params = new URLSearchParams(window.location.search);
