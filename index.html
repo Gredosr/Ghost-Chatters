@@ -1623,6 +1623,13 @@
           </label>
           <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
             <div>
+              <p class="text-xs font-medium text-white">Hide All Name Effects</p>
+              <p class="text-[11px] text-slate-400">Show plain usernames for maximum speed</p>
+            </div>
+            <input id="setting-hide-fx-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+            <div>
               <p class="text-xs font-medium text-white">Press Enter to Send</p>
               <p class="text-[11px] text-slate-400">Turn off for mobile newline on Enter</p>
             </div>
@@ -2006,6 +2013,7 @@
           darkness: 70,
           compact: false,
           timestamps: true,
+          hideNameEffects: false,
           enterToSend: true,
           translateUiToPhone: false
         })
@@ -2480,6 +2488,7 @@
 
       function renderStyledNameInner(displayName, effectId) {
         const safe = escapeHtml(displayName);
+        if (state.userSettings && state.userSettings.hideNameEffects) return safe;
         if (!effectId || effectId === 'none') return safe;
         if (effectId === 'aura') return `<span class="aura-name font-bold">${safe}</span>`;
 
@@ -2494,17 +2503,9 @@
           </svg><span class="fx-orb-glide"></span></span>`;
         } else if (effectId === 'global_1') {
           tallCls = ' fx-scene-tall';
-          const gid = 'gWing_' + (window.__fxSvgUid = (window.__fxSvgUid || 0) + 1);
           centerpiece = `<span class="fx-fg"><svg class="fx-halo-top" viewBox="0 0 140 42" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="55%" stop-color="#facc15"/>
-                <stop offset="100%" stop-color="#eab308"/>
-              </linearGradient>
-            </defs>
-            <path d="M4 5C14 14 25 18 33 21C36 22 38 25 36 28C34 30 31 28 32 26C33 25 34 25 34 26C28 28 21 28 15 26C19 25 22 24 24 23C16 23 11 21 7 18C12 18 16 18 19 17C12 16 7 13 5 10C10 11 14 12 17 12C10 10 6 7 4 5Z" fill="url(#${gid})" stroke="#a16207" stroke-width="1.15" stroke-linejoin="round"/>
-            <path d="M136 5C126 14 115 18 107 21C104 22 102 25 104 28C106 30 109 28 108 26C107 25 106 25 106 26C112 28 119 28 125 26C121 25 118 24 116 23C124 23 129 21 133 18C128 18 124 18 121 17C128 16 133 13 135 10C130 11 126 12 123 12C130 10 134 7 136 5Z" fill="url(#${gid})" stroke="#a16207" stroke-width="1.15" stroke-linejoin="round"/>
+            <path d="M4 5C14 14 25 18 33 21C36 22 38 25 36 28C34 30 31 28 32 26C33 25 34 25 34 26C28 28 21 28 15 26C19 25 22 24 24 23C16 23 11 21 7 18C12 18 16 18 19 17C12 16 7 13 5 10C10 11 14 12 17 12C10 10 6 7 4 5Z" fill="#facc15" stroke="#a16207" stroke-width="1.15" stroke-linejoin="round"/>
+            <path d="M136 5C126 14 115 18 107 21C104 22 102 25 104 28C106 30 109 28 108 26C107 25 106 25 106 26C112 28 119 28 125 26C121 25 118 24 116 23C124 23 129 21 133 18C128 18 124 18 121 17C128 16 133 13 135 10C130 11 126 12 123 12C130 10 134 7 136 5Z" fill="#facc15" stroke="#a16207" stroke-width="1.15" stroke-linejoin="round"/>
             <ellipse cx="70" cy="30" rx="22" ry="4.5" stroke="#ca8a04" stroke-width="4.2" opacity="0.5"/>
             <ellipse cx="70" cy="30" rx="22" ry="4.5" stroke="#fef08a" stroke-width="2.4"/>
             <text x="70" y="18" text-anchor="middle" fill="#fef08a" stroke="#a16207" stroke-width="0.6" font-family="system-ui, -apple-system, sans-serif" font-style="italic" font-size="15" font-weight="900">#1</text>
@@ -2695,9 +2696,15 @@
         });
       }
 
+      let fxPauseUntil = 0;
+      function pauseFxBriefly(ms = 800) {
+        const until = Date.now() + ms;
+        if (until > fxPauseUntil) fxPauseUntil = until;
+      }
       if (!window.__ghostFxInterval) {
         window.__ghostFxInterval = setInterval(() => {
-          if (document.hidden) return;
+          if (document.hidden || Date.now() < fxPauseUntil) return;
+          if (state && state.userSettings && state.userSettings.hideNameEffects) return;
           let candidates = [];
           if (fxSceneObserver) {
             visibleFxScenes.forEach(sc => {
@@ -2705,17 +2712,17 @@
               else candidates.push(sc);
             });
           } else {
-            candidates = Array.from(document.querySelectorAll('.fx-scene[data-fx]')).slice(0, 8);
+            candidates = Array.from(document.querySelectorAll('.fx-scene[data-fx]')).slice(0, 6);
           }
           if (candidates.length === 0) return;
-          const maxSpawns = Math.min(4, candidates.length);
+          const maxSpawns = Math.min(2, candidates.length);
           for (let i = 0; i < maxSpawns; i++) {
-            const pick = candidates.length <= 4
+            const pick = candidates.length <= 2
               ? candidates[i]
               : candidates[Math.floor(Math.random() * candidates.length)];
-            if (pick && Math.random() < 0.78) spawnRandomFxParticle(pick);
+            if (pick && Math.random() < 0.72) spawnRandomFxParticle(pick);
           }
-        }, 650);
+        }, 900);
       }
 
       async function awardXp(amount) {
@@ -3784,7 +3791,7 @@
               }
               initialRoomSnapLoaded = true;
               markRoomRead(state.activeRoomId);
-              renderMessages();
+              scheduleRenderMessages();
               if (state.autoTranslate) {
                 msgs.slice(-8).forEach(m => {
                   if (m.text && state.currentUser && m.authorHandle !== state.currentUser.username) {
@@ -3979,6 +3986,7 @@
           trans,
           tLoad,
           state.userSettings.timestamps ? 1 : 0,
+          state.userSettings.hideNameEffects ? 1 : 0,
           isSeen ? 1 : 0,
           canPin ? 1 : 0
         ]);
@@ -4952,6 +4960,12 @@
           setMyTyping(false);
         }
       });
+      const sendBtnRef = document.getElementById('send-btn');
+      if (sendBtnRef) {
+        sendBtnRef.addEventListener('pointerdown', (e) => { e.preventDefault(); });
+        sendBtnRef.addEventListener('mousedown', (e) => { e.preventDefault(); });
+      }
+
       messageInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && state.userSettings.enterToSend) {
           e.preventDefault();
@@ -4959,7 +4973,7 @@
         }
       });
 
-      messageForm.addEventListener('submit', async (e) => {
+      messageForm.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!state.currentUser) return;
         if (isCurrentlyTimedOut()) {
@@ -4968,24 +4982,84 @@
         }
         const text = messageInput.value.trim();
         if (!text) return;
+
+        if (typeof pauseFxBriefly === 'function') pauseFxBriefly(900);
+        // Clear input immediately and keep keyboard focused on mobile
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        if (document.activeElement !== messageInput) {
+          messageInput.focus({ preventScroll: true });
+        }
         setMyTyping(false);
 
-        if (!state.editingMsgId && text.startsWith('/') && runSlashCommand(text)) {
-          messageInput.value = '';
-          messageInput.style.height = 'auto';
+        const targetRoomId = state.activeRoomId;
+        const editingId = state.editingMsgId;
+        const replySnap = state.replyTo ? { ...state.replyTo } : null;
+        const chosenEffect = state.activeEffect || '';
+
+        state.replyTo = null;
+        replyBanner.classList.add('hidden');
+        state.activeEffect = '';
+        updateActiveEffectUI();
+
+        if (!editingId && text.startsWith('/') && runSlashCommand(text)) {
           return;
         }
 
-        const chosenEffect = state.activeEffect || '';
         if (chosenEffect === 'confetti') triggerConfettiBurst();
 
         if (fbDb) {
-          const col = fbDb.collection('rooms').doc(state.activeRoomId).collection('messages');
-          if (state.editingMsgId) {
-            await col.doc(state.editingMsgId).update({ text, edited: true });
+          const col = fbDb.collection('rooms').doc(targetRoomId).collection('messages');
+          if (editingId) {
+            state.editingMsgId = null;
+            const localTarget = (state.messages[targetRoomId] || []).find(m => m.id === editingId);
+            if (localTarget) {
+              localTarget.text = text;
+              localTarget.edited = true;
+              scheduleRenderMessages();
+            }
+            col.doc(editingId).update({ text, edited: true }).catch(() => {
+              showToast('Could not edit message.', 'error');
+            });
+          } else {
+            const clientMsgId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            const avatarShort = (state.currentUser.avatarData && state.currentUser.avatarData.length < 25000) ? state.currentUser.avatarData : '';
+            const payload = {
+              clientMsgId,
+              authorHandle: state.currentUser.username,
+              authorName: state.currentUser.displayName,
+              authorColor: state.currentUser.color,
+              authorAvatar: avatarShort,
+              text,
+              effect: chosenEffect,
+              ts: Date.now(),
+              replyTo: replySnap,
+              reactions: {}
+            };
+            if (!state.messages[targetRoomId]) state.messages[targetRoomId] = [];
+            state.messages[targetRoomId].push({ id: clientMsgId, ...payload, _optimistic: true });
+            scheduleRenderMessages();
+
+            col.add(payload).then((docRef) => {
+              publishRoomActivity(targetRoomId, docRef.id, payload);
+              awardXp(10);
+              updateDmStreak(targetRoomId);
+            }).catch(() => {
+              showToast('Failed to send message. Check connection.', 'error');
+            });
+          }
+        } else {
+          if (!state.messages[targetRoomId]) state.messages[targetRoomId] = [];
+          if (editingId) {
+            const target = state.messages[targetRoomId].find(m => m.id === editingId);
+            if (target) {
+              target.text = text;
+              target.edited = true;
+            }
             state.editingMsgId = null;
           } else {
-            const payload = {
+            state.messages[targetRoomId].push({
+              id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               authorHandle: state.currentUser.username,
               authorName: state.currentUser.displayName,
               authorColor: state.currentUser.color,
@@ -4993,53 +5067,15 @@
               text,
               effect: chosenEffect,
               ts: Date.now(),
-              replyTo: state.replyTo ? { ...state.replyTo } : null,
-              reactions: {}
-            };
-            const docRef = await col.add(payload);
-            publishRoomActivity(state.activeRoomId, docRef.id, payload);
-            awardXp(10);
-            updateDmStreak(state.activeRoomId);
-          }
-        } else {
-          if (!state.messages[state.activeRoomId]) {
-            state.messages[state.activeRoomId] = [];
-          }
-          if (state.editingMsgId) {
-            const target = state.messages[state.activeRoomId].find(m => m.id === state.editingMsgId);
-            if (target) {
-              target.text = text;
-              target.edited = true;
-            }
-            state.editingMsgId = null;
-          } else {
-            state.messages[state.activeRoomId].push({
-              id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              authorHandle: state.currentUser.username,
-              authorName: state.currentUser.displayName,
-              authorColor: state.currentUser.color,
-              authorAvatar: state.currentUser.avatarData || "",
-              text,
-              ts: Date.now(),
-              replyTo: state.replyTo ? { ...state.replyTo } : null,
+              replyTo: replySnap,
               reactions: {}
             });
-
-            const contact = CONTACTS.find(c => c.id === state.activeRoomId);
-            if (contact) {
-              triggerContactReply(contact, state.activeRoomId);
-            }
+            const contact = CONTACTS.find(c => c.id === targetRoomId);
+            if (contact) triggerContactReply(contact, targetRoomId);
           }
           storageSet(STORAGE_KEYS.MESSAGES, state.messages);
-          renderMessages();
+          scheduleRenderMessages();
         }
-
-        state.replyTo = null;
-        replyBanner.classList.add('hidden');
-        state.activeEffect = '';
-        updateActiveEffectUI();
-        messageInput.value = '';
-        messageInput.style.height = 'auto';
       });
 
       let replyTimer = null;
@@ -5712,7 +5748,7 @@
 
         grid.innerHTML = '';
         NAME_EFFECTS.forEach(eff => {
-          const unlocked = isEffectUnlocked(eff, uname, xpVal);
+          const unlocked = isNameEffectUnlocked(eff.id, uname, xpVal);
           const isTallFx = eff.id === 'unbeatable' || eff.id === 'global_1';
           const active = selected === eff.id;
           const btn = document.createElement('button');
@@ -5818,8 +5854,10 @@
         if (lvLabel) lvLabel.textContent = `Lv. ${lv.level} • ${lv.title}`;
         if (xpLabel) xpLabel.textContent = `${lv.xp} XP`;
         if (xpBar) xpBar.style.width = `${lv.pct}%`;
-        if (perkHint) perkHint.textContent = lv.nextNeed > 0 ? `${lv.nextNeed} XP to Lv. ${lv.level + 1}` : 'Max Level Reached!';
+        const xpRemaining = Math.max(0, (lv.nextXp || 0) - (lv.xp || 0));
+        if (perkHint) perkHint.textContent = xpRemaining > 0 ? `${xpRemaining} XP to Lv. ${lv.level + 1}` : 'Max Level Reached!';
 
+        toggleSidebar(false);
         updateMyAvatarPreview();
         renderMyProfileColorPicker();
         renderMyNameEffectPicker();
@@ -7233,6 +7271,8 @@
         document.getElementById('darkness-val-label').textContent = state.userSettings.darkness + '%';
         document.getElementById('setting-compact-toggle').checked = Boolean(state.userSettings.compact);
         document.getElementById('setting-timestamps-toggle').checked = Boolean(state.userSettings.timestamps);
+        const hideFxToggle = document.getElementById('setting-hide-fx-toggle');
+        if (hideFxToggle) hideFxToggle.checked = Boolean(state.userSettings.hideNameEffects);
         document.getElementById('setting-enter-toggle').checked = Boolean(state.userSettings.enterToSend);
         const phoneLangToggle = document.getElementById('setting-phone-lang-toggle');
         if (phoneLangToggle) phoneLangToggle.checked = Boolean(state.userSettings.translateUiToPhone);
@@ -7282,7 +7322,15 @@
       document.getElementById('setting-timestamps-toggle').addEventListener('change', (e) => {
         state.userSettings.timestamps = e.target.checked;
         saveUserSettings(true);
-        renderMessages();
+        scheduleRenderMessages();
+      });
+      document.getElementById('setting-hide-fx-toggle')?.addEventListener('change', (e) => {
+        state.userSettings.hideNameEffects = e.target.checked;
+        saveUserSettings(true);
+        renderUserFooter();
+        scheduleRenderMessages();
+        if (state.viewMode === 'posts') renderPostsFeed();
+        showToast(e.target.checked ? 'Name effects hidden' : 'Name effects enabled', 'info');
       });
       document.getElementById('setting-enter-toggle').addEventListener('change', (e) => {
         state.userSettings.enterToSend = e.target.checked;
